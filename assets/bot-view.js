@@ -25,6 +25,7 @@ const FILE_TO_BOT = {
   'lostcities.html': 'lostcities',
   'mistborn_bot.html': 'mistborn',
   'through_the_ages_bot.html': 'throughtheages',
+  'jaipur_bot.html': 'jaipur',
   // Tools
   'dice_roller_v1.html': 'tool-dice',
   'point_counter_v1.html': 'tool-pointcounter',
