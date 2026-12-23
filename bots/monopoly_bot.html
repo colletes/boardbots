@@ -1,0 +1,3468 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Monopoly &amp; Banco Imobiliário Solo Bot | Board Bots</title>
+  <link rel="icon" href="../assets/mascot-trimmed.png" type="image/png">
+  <meta name="description" content="Jogue Monopoly Clássico ou Banco Imobiliário solo contra 1 a 3 bots com personalidades táticas distintas (Magnata, Especulador e Conservador). Dados 3D, leilões automáticos e trocas estratégicas direto no navegador.">
+  <link rel="canonical" href="https://colletes.github.io/boardbots/bots/monopoly_bot.html">
+
+  <!-- Open Graph / Facebook / WhatsApp -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Board Bots">
+  <meta property="og:title" content="Monopoly &amp; Banco Imobiliário Solo Bot | Board Bots">
+  <meta property="og:description" content="Jogue Monopoly Clássico ou Banco Imobiliário solo contra 1 a 3 bots com personalidades táticas distintas (Magnata, Especulador e Conservador). Dados 3D, leilões automáticos e trocas estratégicas direto no navegador.">
+  <meta property="og:url" content="https://colletes.github.io/boardbots/bots/monopoly_bot.html">
+  <meta property="og:image" content="https://colletes.github.io/boardbots/assets/art/monopoly.webp">
+
+  <!-- Twitter Cards -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Monopoly &amp; Banco Imobiliário Solo Bot | Board Bots">
+  <meta name="twitter:description" content="Jogue Monopoly Clássico ou Banco Imobiliário solo contra 1 a 3 bots com personalidades táticas distintas (Magnata, Especulador e Conservador). Dados 3D, leilões automáticos e trocas estratégicas direto no navegador.">
+  <meta name="twitter:image" content="https://colletes.github.io/boardbots/assets/art/monopoly.webp">
+
+  <!-- Schema.org WebApplication -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Monopoly & Banco Imobiliário Solo Bot",
+    "applicationCategory": "GameApplication",
+    "operatingSystem": "All",
+    "browserRequirements": "Requires JavaScript. Requires HTML5.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "description": "Jogue Monopoly Clássico ou Banco Imobiliário solo contra 1 a 3 bots com personalidades táticas distintas (Magnata, Especulador e Conservador). Dados 3D, leilões automáticos e trocas estratégicas direto no navegador."
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../assets/theme-kit.css">
+  <script src="../assets/theme-kit.js"></script>
+
+  <style>
+    .hidden, .icon-inline.hidden, svg.hidden { display: none !important; }
+
+    :root {
+      /* Art Deco Banker's Desk — Dark Walnut, Green Baize Felt, Burnished Brass & Cream Deed Paper */
+      --bg-0: #0d1612;
+      --bg-1: #14221c;
+      --bg-panel: rgba(19, 31, 26, 0.93);
+      --bg-panel-sub: rgba(11, 20, 16, 0.86);
+      --bg-panel-hover: rgba(31, 50, 42, 0.94);
+
+      --brass: #d9a441;
+      --brass-light: #f5d27a;
+      --brass-dim: #9e7323;
+      --brass-glow: rgba(217, 164, 65, 0.28);
+
+      --felt: #1e4d3a;
+      --felt-deep: #133326;
+      --crimson: #b8323e;
+      --crimson-soft: rgba(184, 50, 62, 0.22);
+      --emerald: #2ca56f;
+      --emerald-soft: rgba(44, 165, 111, 0.22);
+      --cream: #f4ebd8;
+      --ink: #1e1913;
+
+      --border-brass: rgba(217, 164, 65, 0.34);
+      --border-strong: #d9a441;
+
+      --text-main: #f6efe0;
+      --text-dim: #cfc3ab;
+      --text-muted: #938973;
+
+      /* Classic Property Group Colors */
+      --grp-brown: #8b5a2b;
+      --grp-lightblue: #7ec8e3;
+      --grp-pink: #d9468f;
+      --grp-orange: #ea7a23;
+      --grp-red: #d62828;
+      --grp-yellow: #eab308;
+      --grp-green: #16984b;
+      --grp-darkblue: #1d4ed8;
+      --grp-railroad: #3f444a;
+      --grp-utility: #64748b;
+
+      --font-display: 'Cinzel', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+
+      /* theme-kit .credits overrides */
+      --tk-credits-color: #cfc3ab;
+      --tk-credits-link-color: #f5d27a;
+      --tk-credits-border-top: 1px solid rgba(217, 164, 65, 0.26);
+      --tk-credits-padding: 16px 0 4px;
+      --tk-credits-img-border: 2px solid rgba(217, 164, 65, 0.5);
+      --tk-credits-font-size: 0.84rem;
+    }
+
+    /* Optional Festive Christmas Mode */
+    body.theme-christmas {
+      --bg-0: #111815;
+      --brass: #e0b14d;
+      --crimson: #c42b37;
+      --border-brass: rgba(224, 177, 77, 0.44);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-0);
+      background-image:
+        radial-gradient(circle at 50% 8%, rgba(217, 164, 65, 0.12) 0%, transparent 60%),
+        linear-gradient(rgba(12, 22, 18, 0.86), rgba(10, 16, 13, 0.92)),
+        url('../assets/textures/dark-walnut.jpg');
+      background-size: auto, auto, 512px 512px;
+      background-repeat: no-repeat, no-repeat, repeat;
+      background-blend-mode: normal, normal, multiply;
+      background-attachment: fixed;
+      color: var(--text-main);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* Subtle Atmospheric Christmas Snow Layer */
+    .snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+    body.theme-christmas .snow-layer { opacity: 1; }
+    .snowflake {
+      position: absolute;
+      top: -12px;
+      color: rgba(255, 250, 240, 0.55);
+      font-size: 12px;
+      user-select: none;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes snowFall {
+        0% { transform: translateY(-10px) translateX(0px); opacity: 0; }
+        10% { opacity: 0.75; }
+        90% { opacity: 0.55; }
+        100% { transform: translateY(105vh) translateX(28px); opacity: 0; }
+      }
+      .snowflake { animation: snowFall linear infinite; }
+    }
+
+    /* Universal SVG containment */
+    svg { max-width: 100%; }
+    .icon-inline, .btn-icon, .icon-h1, h1 svg, h2 svg, h3 svg, button svg, .modal-content svg {
+      display: inline-block;
+      width: 1.15em !important;
+      height: 1.15em !important;
+      max-width: 24px !important;
+      max-height: 24px !important;
+      flex-shrink: 0 !important;
+      vertical-align: -0.18em !important;
+    }
+
+    /* Floating Controls */
+    .lang-switch {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 900;
+      display: flex;
+      gap: 4px;
+      background: rgba(13, 22, 18, 0.9);
+      border: 1px solid var(--border-brass);
+      border-radius: 999px;
+      padding: 4px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    }
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      font-family: var(--font-body);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .lang-btn.active {
+      background: var(--brass);
+      color: #16120a;
+    }
+
+    .btn-sfx-float, .btn-xmas-float {
+      position: fixed;
+      top: 12px;
+      z-index: 900;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border-brass);
+      background: rgba(13, 22, 18, 0.9);
+      color: var(--brass-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+      transition: transform 0.15s, background 0.2s;
+    }
+    .btn-sfx-float { right: 98px; }
+    .btn-xmas-float { right: 142px; }
+    .btn-sfx-float:hover, .btn-xmas-float:hover { transform: scale(1.06); background: var(--bg-panel-hover); }
+    .btn-xmas-float.active { background: var(--crimson); color: #fff; border-color: #f5d27a; }
+
+    .btn-reset-float {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      z-index: 900;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(184, 50, 62, 0.55);
+      background: rgba(34, 15, 17, 0.92);
+      color: #f29ca3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+      transition: transform 0.15s;
+    }
+    .btn-reset-float:hover { transform: scale(1.08); }
+
+    .btn-help-float {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 900;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1.5px solid var(--brass);
+      background: linear-gradient(135deg, #244637, #13251e);
+      color: var(--brass-light);
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+      transition: transform 0.15s;
+    }
+    .btn-help-float:hover { transform: scale(1.08); }
+
+    /* Main Container */
+    .app-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 16px 14px 86px;
+    }
+
+    /* Hero Banner */
+    .hero {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1.5px solid var(--border-brass);
+      background: var(--felt-deep);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+      margin-bottom: 18px;
+      min-height: 170px;
+      display: flex;
+      align-items: flex-end;
+    }
+    .hero img.hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 32%;
+      filter: brightness(0.45) saturate(1.05);
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, rgba(10, 20, 15, 0.96) 0%, rgba(10, 20, 15, 0.45) 60%, rgba(10, 20, 15, 0.2) 100%);
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      padding: 24px 22px 20px;
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    @media (max-width: 640px) {
+      .hero-content { padding-top: 56px; }
+    }
+    .hero-title-group h1 {
+      font-family: var(--font-display);
+      font-size: clamp(1.55rem, 3.2vw, 2.35rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: var(--brass-light);
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.8);
+      line-height: 1.1;
+    }
+    .hero-subtitle {
+      color: var(--text-dim);
+      font-size: 0.92rem;
+      margin-top: 5px;
+      max-width: 680px;
+    }
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(217, 164, 65, 0.16);
+      border: 1px solid var(--border-brass);
+      color: var(--brass-light);
+    }
+    .pill-badge.xmas {
+      display: none;
+      background: rgba(184, 50, 62, 0.35);
+      border-color: #f5d27a;
+      color: #fff3d1;
+    }
+    body.theme-christmas .pill-badge.xmas { display: inline-flex; }
+
+    /* Felt Panels */
+    .panel {
+      background:
+        linear-gradient(rgba(16, 29, 23, 0.91), rgba(13, 23, 19, 0.94)),
+        url('../assets/textures/felt-weave.jpg');
+      background-size: auto, 256px 256px;
+      background-blend-mode: normal, multiply;
+      border: 1px solid var(--border-brass);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      animation: fadeSlideUp 0.35s ease both;
+    }
+    .panel-title {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--brass-light);
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(217, 164, 65, 0.22);
+    }
+
+    /* Setup Screen */
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 900px) {
+      .setup-grid {
+        grid-template-columns: 1.25fr 0.95fr;
+        align-items: start;
+      }
+    }
+    .field-group { margin-bottom: 14px; }
+    .field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--brass-light);
+      margin-bottom: 7px;
+    }
+    .seg-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .seg-btn {
+      flex: 1 1 110px;
+      background: var(--bg-panel-sub);
+      border: 1px solid rgba(217, 164, 65, 0.26);
+      border-radius: var(--radius-sm);
+      color: var(--text-dim);
+      padding: 10px 12px;
+      font-family: var(--font-body);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+      text-align: center;
+    }
+    .seg-btn:hover { border-color: var(--brass); color: var(--text-main); }
+    .seg-btn.active {
+      background: linear-gradient(135deg, rgba(217, 164, 65, 0.26), rgba(30, 77, 58, 0.72));
+      border-color: var(--brass-light);
+      color: var(--brass-light);
+      box-shadow: 0 0 12px rgba(217, 164, 65, 0.2);
+    }
+
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      background: var(--bg-panel-sub);
+      border: 1px solid rgba(217, 164, 65, 0.3);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 0.92rem;
+      padding: 9px 12px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--brass-light); }
+
+    .bot-config-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .bot-config-card {
+      display: grid;
+      grid-template-columns: 40px 1fr 140px;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(11, 20, 16, 0.78);
+      border: 1px solid rgba(217, 164, 65, 0.24);
+    }
+    @media (max-width: 520px) {
+      .bot-config-card { grid-template-columns: 36px 1fr; }
+      .bot-config-card select { grid-column: 1 / -1; }
+    }
+    .token-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid var(--brass-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+      flex-shrink: 0;
+    }
+    .bot-meta-name { font-weight: 700; font-size: 0.92rem; }
+    .bot-meta-desc { font-size: 0.77rem; color: var(--text-dim); }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(11, 20, 16, 0.72);
+      border: 1px solid rgba(217, 164, 65, 0.22);
+      cursor: pointer;
+    }
+    .toggle-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--brass);
+      cursor: pointer;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.18s, opacity 0.18s;
+      text-decoration: none;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, #e7b854, #b98324);
+      color: #171106;
+      border-color: #f9dfa0;
+      box-shadow: 0 6px 18px rgba(217, 164, 65, 0.28);
+    }
+    .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #f3ca6c, #c9922c); }
+    .btn-emerald {
+      background: linear-gradient(135deg, #2ca56f, #1c714c);
+      color: #fff;
+      border-color: #69d6a5;
+    }
+    .btn-danger {
+      background: rgba(184, 50, 62, 0.22);
+      color: #ffb3ba;
+      border-color: rgba(184, 50, 62, 0.65);
+    }
+    .btn-danger:hover:not(:disabled) { background: rgba(184, 50, 62, 0.36); }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      border-color: rgba(217, 164, 65, 0.3);
+    }
+    .btn-ghost:hover:not(:disabled) { background: rgba(217, 164, 65, 0.14); border-color: var(--brass-light); }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
+    .btn-lg { padding: 13px 22px; font-size: 1rem; width: 100%; }
+
+    /* Setup Checklist */
+    details.checklist {
+      background: rgba(11, 20, 16, 0.68);
+      border: 1px solid rgba(217, 164, 65, 0.26);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+    }
+    details.checklist summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--brass-light);
+      font-size: 0.9rem;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    details.checklist ul {
+      margin-top: 10px;
+      padding-left: 18px;
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      display: grid;
+      gap: 6px;
+    }
+
+    /* Game Widescreen Layout */
+    .game-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 980px) {
+      .game-layout {
+        grid-template-columns: 400px 1fr;
+        align-items: start;
+      }
+    }
+    .col-stack { display: flex; flex-direction: column; gap: 16px; }
+
+    /* Round & Turn Banner */
+    .turn-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(25, 63, 47, 0.92), rgba(14, 28, 22, 0.96));
+      border: 1.5px solid var(--brass);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .turn-who {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .turn-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--brass-light); font-weight: 700; }
+    .turn-name { font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; color: #fff; }
+    .turn-stats { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.82rem; color: var(--text-dim); }
+    .stat-chip {
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(217, 164, 65, 0.25);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-weight: 600;
+    }
+
+    /* Player Ledger Cards */
+    .players-list { display: grid; gap: 10px; }
+    .player-card {
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(11, 20, 16, 0.84);
+      border: 1px solid rgba(217, 164, 65, 0.22);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .player-card.active {
+      border-color: var(--brass-light);
+      box-shadow: 0 0 16px rgba(217, 164, 65, 0.22);
+    }
+    .player-card.bankrupt {
+      opacity: 0.45;
+      filter: grayscale(0.8);
+    }
+    .player-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .player-id { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .player-name { font-weight: 700; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .player-role { font-size: 0.72rem; color: var(--text-dim); }
+    .player-cash {
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #8ee5b6;
+      white-space: nowrap;
+    }
+    .player-meta {
+      margin-top: 7px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.74rem;
+      color: var(--text-dim);
+    }
+    .mini-prop-dots {
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+    .mini-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+    }
+    .mini-dot.mortgaged { opacity: 0.4; border-style: dashed; }
+
+    /* Compact 40-Space Mini Board */
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(11, 1fr);
+      grid-template-rows: repeat(11, 1fr);
+      gap: 2px;
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      max-width: 368px;
+      margin: 0 auto;
+      background: #0b1611;
+      border: 2px solid var(--brass);
+      border-radius: 10px;
+      padding: 4px;
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.7);
+    }
+    .b-cell {
+      position: relative;
+      background: #1b3127;
+      border: 1px solid rgba(217, 164, 65, 0.2);
+      border-radius: 3px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.56rem;
+      color: var(--text-dim);
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.1s, border-color 0.15s;
+    }
+    .b-cell:hover { border-color: var(--brass-light); z-index: 3; transform: scale(1.12); }
+    .b-cell.corner { background: #263f33; font-weight: 800; color: var(--brass-light); font-size: 0.5rem; text-align: center; padding: 1px; }
+    .b-bar {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 5px;
+    }
+    .b-owner {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border: 2px solid transparent;
+      border-radius: 2px;
+    }
+    .b-tokens {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1px;
+      margin-top: 3px;
+      z-index: 2;
+    }
+    .b-tok {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 1px solid #fff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+    }
+    .b-center {
+      grid-column: 2 / 11;
+      grid-row: 2 / 11;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      background:
+        radial-gradient(circle, rgba(30, 77, 58, 0.65) 0%, rgba(12, 26, 20, 0.92) 100%);
+      border: 1px solid rgba(217, 164, 65, 0.25);
+      border-radius: 6px;
+    }
+    .b-center-brand {
+      font-family: var(--font-display);
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--brass-light);
+      letter-spacing: 0.08em;
+    }
+    .b-center-info { font-size: 0.72rem; color: var(--text-dim); margin-top: 5px; }
+    .bank-supply {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 0.74rem;
+      color: var(--cream);
+      background: rgba(0, 0, 0, 0.35);
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(217, 164, 65, 0.24);
+    }
+
+    /* 3D Dice Tray */
+    .dice-stage {
+      position: relative;
+      width: 100%;
+      height: 170px;
+      border-radius: var(--radius-md);
+      background:
+        radial-gradient(circle at 50% 50%, #1d4d3a 0%, #0d2119 100%);
+      border: 2px solid var(--brass-dim);
+      box-shadow: inset 0 6px 24px rgba(0, 0, 0, 0.7);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #dice-box {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #dice-box canvas { width: 100% !important; height: 100% !important; }
+    .dice-2d-fallback {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .die-face {
+      width: 58px;
+      height: 58px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #fffdf7, #e4d8c1);
+      border: 2px solid #b5a382;
+      color: #1f1a14;
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5), inset 0 1px 2px #fff;
+    }
+    .dice-readout {
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      z-index: 3;
+      background: rgba(10, 18, 14, 0.85);
+      border: 1px solid var(--border-brass);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--brass-light);
+    }
+
+    /* Action Controls */
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .human-quick-box {
+      background: rgba(11, 20, 16, 0.65);
+      border: 1px solid rgba(217, 164, 65, 0.24);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-top: 12px;
+    }
+    .human-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+    }
+    @media (max-width: 520px) {
+      .human-row { grid-template-columns: 1fr; }
+    }
+
+    /* Title Deed Card Visual */
+    .deed-card {
+      background: var(--cream);
+      color: var(--ink);
+      border-radius: 10px;
+      border: 2px solid #2b241d;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      font-size: 0.82rem;
+    }
+    .deed-header {
+      padding: 8px 10px;
+      text-align: center;
+      color: #fff;
+      font-family: var(--font-display);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+    }
+    .deed-body { padding: 10px 12px; }
+    .deed-line { display: flex; justify-content: space-between; padding: 2px 0; border-bottom: 1px dashed rgba(30, 25, 19, 0.16); }
+    .deed-line:last-child { border-bottom: none; }
+
+    /* Log Panel */
+    .log-panel {
+      max-height: 290px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-right: 4px;
+    }
+    .log-item {
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      background: rgba(10, 18, 14, 0.78);
+      border-left: 3px solid var(--brass);
+      font-size: 0.82rem;
+      color: var(--text-dim);
+    }
+    .log-item.money-gain { border-left-color: var(--emerald); }
+    .log-item.money-loss { border-left-color: var(--crimson); }
+    .log-item.trade { border-left-color: #60a5fa; }
+    .log-item strong { color: var(--text-main); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(5, 10, 8, 0.82);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-content {
+      width: 100%;
+      max-width: 580px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background:
+        linear-gradient(rgba(19, 31, 26, 0.97), rgba(12, 21, 17, 0.98)),
+        url('../assets/textures/felt-weave.jpg');
+      background-size: auto, 256px 256px;
+      border: 1.5px solid var(--brass);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+      animation: popIn 0.22s ease both;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(217, 164, 65, 0.25);
+    }
+    .modal-header h2 {
+      font-family: var(--font-display);
+      font-size: 1.18rem;
+      color: var(--brass-light);
+    }
+    .modal-close {
+      background: transparent;
+      border: 1px solid rgba(217, 164, 65, 0.3);
+      color: var(--text-dim);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+    .modal-content details {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(217, 164, 65, 0.2);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      margin-bottom: 8px;
+    }
+    .modal-content summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--brass-light);
+      font-size: 0.9rem;
+    }
+    .modal-content details p, .modal-content details ul {
+      margin-top: 7px;
+      font-size: 0.85rem;
+      color: var(--text-dim);
+    }
+    .modal-content details ul { padding-left: 18px; display: grid; gap: 4px; }
+
+    /* Trade Lists */
+    .trade-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 12px 0;
+    }
+    @media (max-width: 520px) { .trade-grid { grid-template-columns: 1fr; } }
+    .trade-col {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(217, 164, 65, 0.22);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+    }
+    .trade-prop-list {
+      max-height: 170px;
+      overflow-y: auto;
+      display: grid;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .trade-prop-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      padding: 4px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.04);
+      cursor: pointer;
+    }
+    .color-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+    .verdict-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-top: 10px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(217, 164, 65, 0.3);
+    }
+    .verdict-box.accept { border-color: var(--emerald); color: #9beac2; }
+    .verdict-box.reject { border-color: var(--crimson); color: #ffb3ba; }
+
+    /* Chance / Chest Quick Cards */
+    .card-pick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* Footer */
+    footer.app-footer {
+      margin-top: 28px;
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .bmc-inline, .btn-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.15s;
+    }
+    .bmc-inline {
+      background: #ffdd00;
+      color: #18140d;
+    }
+    .btn-home {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border: 1px solid var(--border-brass);
+    }
+    .bmc-inline:hover, .btn-home:hover { transform: translateY(-1px); }
+
+    /* Toast */
+    .toast-bar {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1200;
+      background: rgba(15, 29, 23, 0.96);
+      border: 1.5px solid var(--brass-light);
+      color: var(--brass-light);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.6);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Atmospheric Snow Layer (active only in optional Christmas mode) -->
+  <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+
+  <!-- Floating Controls -->
+  <button class="btn-xmas-float" id="btnXmasToggle" onclick="toggleChristmasTheme()" data-i18n-aria="aria_xmas" aria-label="Modo Natal" title="Modo Natal">
+    <svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/></svg>
+  </button>
+  <button class="btn-sfx-float" id="btnSfxToggle" onclick="toggleSound()" data-i18n-aria="aria_sfx" aria-label="Som" title="Som">
+    <svg id="iconSfxOn" class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+    <svg id="iconSfxOff" class="icon-inline hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+  </button>
+  <div class="lang-switch">
+    <button class="lang-btn" data-lang="pt" onclick="setLang('pt')">PT</button>
+    <button class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
+  </div>
+
+  <button class="btn-reset-float" id="btnResetFloat" onclick="confirmReset()" data-i18n-aria="aria_reset" aria-label="Reiniciar partida" title="Reiniciar">
+    <svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+  </button>
+  <button class="btn-help-float" onclick="openHelpModal()" data-i18n-aria="aria_help" aria-label="Ajuda e regras" title="Ajuda">?</button>
+
+  <div class="app-wrap">
+    <!-- Hero Banner -->
+    <header class="hero">
+      <img class="hero-bg" id="heroCoverImg" src="../assets/art/monopoly.webp" alt="Monopoly / Banco Imobiliário">
+      <div class="hero-content">
+        <div class="hero-title-group">
+          <h1 id="heroTitle" data-i18n="hero_title">Monopoly Solo Bot</h1>
+          <p class="hero-subtitle" data-i18n="hero_subtitle">Mesa de banco clássica com 1 a 3 rivais autônomos, leilões automáticos, dados 3D e trocas estratégicas.</p>
+        </div>
+        <div class="hero-badges">
+          <span class="pill-badge" data-i18n="badge_classic">40 Casas • $1.500</span>
+          <span class="pill-badge xmas" data-i18n="badge_xmas">Edição de Natal</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- SETUP VIEW -->
+    <section id="view-setup">
+      <div class="setup-grid">
+        <div class="panel">
+          <div class="panel-title">
+            <span data-i18n="setup_title">Configuração da Partida</span>
+          </div>
+
+          <!-- PT Edition Selector (visible only when lang=pt) -->
+          <div class="field-group" id="editionGroup">
+            <label class="field-label" data-i18n="lbl_edition">Nomes do Tabuleiro (PT)</label>
+            <div class="seg-row">
+              <button type="button" class="seg-btn active" data-edition="monopoly" onclick="setEdition('monopoly')" data-i18n="opt_edition_monopoly">Monopoly Clássico</button>
+              <button type="button" class="seg-btn" data-edition="banco" onclick="setEdition('banco')" data-i18n="opt_edition_banco">Banco Imobiliário (BR)</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" data-i18n="lbl_player_name">Seu Nome na Mesa</label>
+            <input type="text" id="inputPlayerName" maxlength="24" value="Você">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" data-i18n="lbl_bot_count">Número de Bots Rivais</label>
+            <div class="seg-row">
+              <button type="button" class="seg-btn" data-bots="1" onclick="setBotCount(1)" data-i18n="opt_1bot">1 Bot (2 jog.)</button>
+              <button type="button" class="seg-btn" data-bots="2" onclick="setBotCount(2)" data-i18n="opt_2bots">2 Bots (3 jog.)</button>
+              <button type="button" class="seg-btn active" data-bots="3" onclick="setBotCount(3)" data-i18n="opt_3bots">3 Bots (4 jog.)</button>
+            </div>
+            <div class="bot-config-list" id="botConfigList"></div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" data-i18n="lbl_victory">Condição de Vitória</label>
+            <div class="seg-row">
+              <button type="button" class="seg-btn active" data-limit="0" onclick="setRoundLimit(0)" data-i18n="opt_vic_classic">Falência Clássica</button>
+              <button type="button" class="seg-btn" data-limit="20" onclick="setRoundLimit(20)" data-i18n="opt_vic_20">20 Rodadas</button>
+              <button type="button" class="seg-btn" data-limit="30" onclick="setRoundLimit(30)" data-i18n="opt_vic_30">30 Rodadas</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="toggle-row">
+              <span>
+                <strong data-i18n="lbl_xmas_mode">Modo Festivo de Natal</strong><br>
+                <small style="color:var(--text-dim)" data-i18n="desc_xmas_mode">Neve discreta e detalhes dourado/carmesim na mesa.</small>
+              </span>
+              <input type="checkbox" id="chkXmasSetup" onchange="toggleChristmasTheme(this.checked)">
+            </label>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-lg" onclick="startNewGame()" data-i18n="btn_start_game">Abrir o Banco &amp; Iniciar</button>
+          <button type="button" class="btn btn-ghost btn-lg hidden" id="btnResumeGame" style="margin-top:8px;" onclick="resumeSavedGame()" data-i18n="btn_resume_game">Continuar Partida Salva</button>
+        </div>
+
+        <div class="col-stack">
+          <div class="panel">
+            <div class="panel-title">
+              <span data-i18n="personalities_title">Personalidades dos Bots</span>
+            </div>
+            <div style="display:grid; gap:10px; font-size:0.86rem; color:var(--text-dim);">
+              <div><strong style="color:#f5d27a;" data-i18n="pers_magnate_name">Magnata</strong> — <span data-i18n="pers_magnate_desc">Agressivo em monopólios, constrói rápido e mantém reserva baixa de caixa.</span></div>
+              <div><strong style="color:#7dd3fc;" data-i18n="pers_speculator_name">Especulador</strong> — <span data-i18n="pers_speculator_desc">Valoriza ferrovias, serviços públicos e lances oportunistas em leilões.</span></div>
+              <div><strong style="color:#86efac;" data-i18n="pers_conservative_name">Conservador</strong> — <span data-i18n="pers_conservative_desc">Guarda caixa de segurança, prioriza bairros econômicos e evita risco.</span></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <details class="checklist" open>
+              <summary>
+                <span data-i18n="setup_check_title">Checklist de Setup Físico</span>
+                <span>▾</span>
+              </summary>
+              <ul>
+                <li data-i18n="chk_1">Abra o tabuleiro clássico de 40 casas e separe os baralhos de Sorte/Chance e Cofre/Revés embaralhados.</li>
+                <li data-i18n="chk_2">Separe $1.500 iniciais para o seu personagem (2×$500, 2×$100, 2×$50, 6×$20, 5×$10, 5×$5, 5×$1).</li>
+                <li data-i18n="chk_3">Deixe 32 casas, 12 hotéis e os títulos de propriedade visíveis junto ao Banco.</li>
+                <li data-i18n="chk_4">Posicione seu peão e os peões dos bots na casa Início (GO). Os bots usam os dados 3D do app.</li>
+                <li data-i18n="chk_5">Quando um bot cair em Sorte/Cofre, compre a carta física na mesa e selecione o efeito no app.</li>
+              </ul>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME VIEW -->
+    <section id="view-game" class="hidden">
+      <!-- Turn Banner -->
+      <div class="turn-banner" style="margin-bottom:16px;">
+        <div class="turn-who">
+          <div class="token-dot" id="turnDot">V</div>
+          <div>
+            <div class="turn-label" id="turnLabel">Turno Atual</div>
+            <div class="turn-name" id="turnName">—</div>
+          </div>
+        </div>
+        <div class="turn-stats">
+          <span class="stat-chip" id="statRound">Rodada 1</span>
+          <span class="stat-chip" id="statHouses">Casas: 32 • Hotéis: 12</span>
+        </div>
+      </div>
+
+      <div class="game-layout">
+        <!-- LEFT COLUMN: Mini Board + Players Ledger -->
+        <div class="col-stack">
+          <div class="panel">
+            <div class="panel-title">
+              <span data-i18n="panel_board">Tabuleiro (40 Casas)</span>
+              <span style="font-size:0.72rem; color:var(--text-dim); font-family:var(--font-body);" data-i18n="board_hint">Toque para ver ficha</span>
+            </div>
+            <div class="board-grid" id="boardGrid"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">
+              <span data-i18n="panel_players">Livro-Caixa dos Jogadores</span>
+            </div>
+            <div class="players-list" id="playersList"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Active Turn Console + Dice Tray + Log -->
+        <div class="col-stack">
+          <!-- Victory Banner (shown on game over) -->
+          <div class="panel hidden" id="victoryPanel" style="border-color:var(--brass-light); background:linear-gradient(135deg, rgba(44,110,73,0.45), rgba(19,31,26,0.96));">
+            <div class="panel-title" style="border-bottom-color:var(--brass);">
+              <span data-i18n="vic_title">Fim de Partida</span>
+            </div>
+            <div id="victoryBody" style="font-size:0.98rem;"></div>
+            <div style="margin-top:12px;">
+              <button class="btn btn-primary" onclick="confirmReset()" data-i18n="btn_play_again">Jogar Novamente</button>
+            </div>
+          </div>
+
+          <!-- Active Turn Panel -->
+          <div class="panel" id="turnConsolePanel">
+            <div class="panel-title">
+              <span id="consoleTitle" data-i18n="panel_console">Mesa do Banqueiro</span>
+              <span id="currentSpaceBadge" class="pill-badge" style="font-size:0.68rem;">GO</span>
+            </div>
+
+            <!-- 3D Dice Tray -->
+            <div class="dice-stage" id="diceStage">
+              <div id="dice-box"></div>
+              <div class="dice-2d-fallback" id="dice2d">
+                <div class="die-face" id="die1Face">—</div>
+                <div class="die-face" id="die2Face">—</div>
+              </div>
+              <div class="dice-readout" id="diceReadout" data-i18n="dice_ready">Dados prontos</div>
+            </div>
+
+            <!-- Bot Controls -->
+            <div id="botControls" class="hidden">
+              <div class="action-grid">
+                <button class="btn btn-primary" id="btnBotRoll" onclick="runBotRoll()" data-i18n="btn_bot_roll">Rolar Dados do Bot</button>
+                <button class="btn btn-emerald hidden" id="btnBotEndTurn" onclick="endCurrentTurn()" data-i18n="btn_end_turn">Finalizar Turno</button>
+              </div>
+              <div id="botTurnSummary" style="margin-top:10px; font-size:0.86rem; color:var(--text-dim);"></div>
+            </div>
+
+            <!-- Human Controls -->
+            <div id="humanControls" class="hidden">
+              <div class="action-grid">
+                <button class="btn btn-primary" onclick="rollHumanDiceInApp()" data-i18n="btn_human_roll">Rolar Dados (Opcional)</button>
+                <button class="btn btn-ghost" onclick="openTradeModal()" data-i18n="btn_trade">Propor Troca</button>
+                <button class="btn btn-ghost" onclick="openPortfolioModal(0)" data-i18n="btn_my_props">Minhas Propriedades</button>
+                <button class="btn btn-emerald" onclick="endCurrentTurn()" data-i18n="btn_end_turn">Finalizar Turno</button>
+              </div>
+
+              <div class="human-quick-box">
+                <div style="font-size:0.78rem; font-weight:700; color:var(--brass-light); text-transform:uppercase; letter-spacing:0.05em;" data-i18n="human_quick_title">Registro Rápido do Seu Turno</div>
+
+                <div class="human-row">
+                  <select id="selHumanPos"></select>
+                  <button class="btn btn-ghost btn-sm" onclick="moveHumanToSelected()" data-i18n="btn_set_pos">Mover &amp; Resolver</button>
+                </div>
+
+                <div id="humanSpaceAction" style="margin-top:10px;"></div>
+
+                <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;">
+                  <button class="btn btn-ghost btn-sm" onclick="adjustHumanCash(200, 'GO')" data-i18n="btn_plus_go">+ $200 (Início)</button>
+                  <button class="btn btn-ghost btn-sm" onclick="promptHumanCash(1)" data-i18n="btn_plus_custom">+ Valor</button>
+                  <button class="btn btn-ghost btn-sm" onclick="promptHumanCash(-1)" data-i18n="btn_minus_custom">- Valor</button>
+                  <button class="btn btn-ghost btn-sm" onclick="openAuctionPicker()" data-i18n="btn_start_auction">Iniciar Leilão</button>
+                  <button class="btn btn-danger btn-sm" onclick="confirmHumanBankrupt()" data-i18n="btn_bankrupt">Falência</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Selected Space Deed Preview -->
+          <div class="panel hidden" id="deedPreviewPanel">
+            <div class="panel-title">
+              <span data-i18n="panel_deed">Ficha da Casa</span>
+              <button class="btn btn-ghost btn-sm" onclick="document.getElementById('deedPreviewPanel').classList.add('hidden')" data-i18n="btn_close">Fechar</button>
+            </div>
+            <div id="deedPreviewBody"></div>
+          </div>
+
+          <!-- In-Character Banker Log -->
+          <div class="panel">
+            <div class="panel-title">
+              <span data-i18n="panel_log">Crônica do Banco</span>
+              <span style="font-size:0.72rem; color:var(--text-dim); font-family:var(--font-body);" id="logCount">0</span>
+            </div>
+            <div class="log-panel" id="logPanel"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <div class="footer-links">
+        <a class="btn-home" href="../index.html">
+          <svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+          <span data-i18n="btn_home">Voltar ao Board Bots</span>
+        </a>
+        <a class="bmc-inline" href="https://www.buymeacoffee.com/colletes" target="_blank" rel="noopener">
+          <svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13a2 2 0 0 1 2 2v1a3 3 0 0 1-3 3h-1"/><path d="M4 8h13v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8Z"/></svg>
+          <span data-i18n="btn_bmc">Buy me a coffee</span>
+        </a>
+      </div>
+      <div class="credits">
+        <img id="footerCoverImg" src="../assets/art/monopoly.webp" alt="Monopoly">
+        <div class="credits-text" data-i18n-html="credits_html">
+          <strong>Monopoly &amp; Banco Imobiliário Solo Bot</strong> — ferramenta companheira não-oficial feita por <strong>Thiago Colletes de Carvalho</strong>. Monopoly © Hasbro / Parker Brothers. Banco Imobiliário © Estrela.
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- HELP MODAL -->
+  <div class="modal-backdrop hidden" id="helpModal" onclick="if(event.target===this)closeModal('helpModal')">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 data-i18n="help_title">Guia &amp; Regras do Bot</h2>
+        <button class="modal-close" onclick="closeModal('helpModal')">&times;</button>
+      </div>
+      <details open>
+        <summary data-i18n="help_1_t">Visão Geral</summary>
+        <p data-i18n="help_1_b">Este companion app automatiza 1 a 3 bots rivais no Monopoly Clássico (40 casas, $1.500 iniciais, sem Speed Die). No idioma PT você pode alternar entre os nomes traduzidos do Monopoly ou o mapeamento 1:1 para Banco Imobiliário (BR), mantendo a matemática oficial.</p>
+      </details>
+      <details>
+        <summary data-i18n="help_2_t">Como os Bots Tomam Decisões</summary>
+        <ul>
+          <li data-i18n="help_2_l1">Magnata: reserva baixa ($160), busca monopólios rapidamente e constrói casas/hotéis agressivamente.</li>
+          <li data-i18n="help_2_l2">Especulador: reserva média ($240), valoriza ferrovias/serviços públicos e dá lances fortes em leilões.</li>
+          <li data-i18n="help_2_l3">Conservador: reserva alta ($400), prioriza grupos baratos e evita risco de hipoteca precoce.</li>
+        </ul>
+      </details>
+      <details>
+        <summary data-i18n="help_3_t">Sorte/Chance &amp; Cofre/Revés</summary>
+        <p data-i18n="help_3_b">Sempre que um bot cai em uma casa de carta, o app abre um seletor rápido para você indicar qual efeito saiu no baralho físico da sua mesa (receber/pagar valor, ir para uma casa, prisão, sair livre da prisão, reparos por casa/hotel ou pagamento entre todos).</p>
+      </details>
+      <details>
+        <summary data-i18n="help_4_t">Leilões e Trocas</summary>
+        <p data-i18n="help_4_b">Se qualquer jogador recusar uma propriedade sem dono, ela vai a leilão pela regra oficial. Cada bot possui um teto secreto baseado em personalidade e valor estratégico. Você também pode propor trocas a qualquer bot (e eles podem propor trocas a você quando precisarem fechar um grupo).</p>
+      </details>
+      <details>
+        <summary data-i18n="help_5_t">Condições de Vitória &amp; Construção</summary>
+        <p data-i18n="help_5_b">Construção sempre uniforme (máximo 1 casa de diferença no grupo), respeitando o estoque do Banco (32 casas e 12 hotéis). Na falência clássica vence o último jogador ativo; no modo 20 ou 30 rodadas vence quem tiver maior patrimônio líquido (dinheiro + valor de propriedades não hipotecadas + metade das hipotecadas + custo dos edifícios).</p>
+      </details>
+    </div>
+  </div>
+
+  <!-- CHANCE / COMMUNITY CHEST PICKER MODAL -->
+  <div class="modal-backdrop hidden" id="cardModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="cardModalTitle">Carta Física</h2>
+      </div>
+      <p id="cardModalDesc" style="font-size:0.88rem; color:var(--text-dim); margin-bottom:10px;"></p>
+      <div class="card-pick-grid" id="cardQuickGrid"></div>
+      <div style="margin-top:14px; border-top:1px solid rgba(217,164,65,0.2); padding-top:12px;">
+        <div style="font-size:0.78rem; font-weight:700; color:var(--brass-light); margin-bottom:6px;" data-i18n="card_custom_move">Mover para Casa Específica</div>
+        <div class="human-row">
+          <select id="selCardSpace"></select>
+          <button class="btn btn-ghost btn-sm" onclick="applyCardMoveSelected()" data-i18n="btn_apply">Aplicar</button>
+        </div>
+        <div style="font-size:0.78rem; font-weight:700; color:var(--brass-light); margin:10px 0 6px;" data-i18n="card_custom_cash">Valor Personalizado ($ positivo recebe, negativo paga)</div>
+        <div class="human-row">
+          <input type="number" id="inputCardCash" placeholder="Ex: 50 ou -75" value="50">
+          <button class="btn btn-ghost btn-sm" onclick="applyCardCustomCash()" data-i18n="btn_apply">Aplicar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUCTION MODAL -->
+  <div class="modal-backdrop hidden" id="auctionModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 data-i18n="auction_title">Leilão Oficial do Banco</h2>
+      </div>
+      <div id="auctionDeedBox"></div>
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-top:14px; padding:12px; border-radius:var(--radius-sm); background:rgba(0,0,0,0.35); border:1px solid var(--border-brass);">
+        <div>
+          <div style="font-size:0.72rem; text-transform:uppercase; color:var(--text-dim);" data-i18n="auction_high_bid">Maior Lance</div>
+          <div id="auctionBidVal" style="font-family:var(--font-display); font-size:1.45rem; font-weight:800; color:var(--brass-light);">$0</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:0.72rem; text-transform:uppercase; color:var(--text-dim);" data-i18n="auction_leader">Líder</div>
+          <div id="auctionLeader" style="font-weight:700; font-size:0.95rem;">—</div>
+        </div>
+      </div>
+      <div id="auctionStatus" style="margin-top:8px; font-size:0.84rem; color:var(--text-dim);"></div>
+      <div id="auctionControls" class="action-grid" style="margin-top:12px;">
+        <button class="btn btn-primary btn-sm" onclick="humanAuctionBid(10)">+$10</button>
+        <button class="btn btn-primary btn-sm" onclick="humanAuctionBid(25)">+$25</button>
+        <button class="btn btn-primary btn-sm" onclick="humanAuctionBid(50)">+$50</button>
+        <button class="btn btn-primary btn-sm" onclick="humanAuctionBid(100)">+$100</button>
+        <button class="btn btn-danger btn-sm" onclick="humanAuctionPass()" data-i18n="btn_pass">Passar</button>
+      </div>
+      <div id="auctionFinishRow" class="hidden" style="margin-top:12px;">
+        <button class="btn btn-emerald btn-lg" onclick="closeAuctionModal()" data-i18n="btn_continue">Continuar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRADE MODAL -->
+  <div class="modal-backdrop hidden" id="tradeModal" onclick="if(event.target===this)closeModal('tradeModal')">
+    <div class="modal-content" style="max-width:660px;">
+      <div class="modal-header">
+        <h2 id="tradeModalTitle" data-i18n="trade_title">Negociação de Propriedades</h2>
+        <button class="modal-close" onclick="closeModal('tradeModal')">&times;</button>
+      </div>
+      <div class="field-group">
+        <label class="field-label" data-i18n="trade_partner">Negociar com</label>
+        <select id="selTradePartner" onchange="renderTradeLists()"></select>
+      </div>
+      <div class="trade-grid">
+        <div class="trade-col">
+          <strong style="color:var(--brass-light);" data-i18n="trade_you_give">Você oferece</strong>
+          <div style="margin-top:6px;">
+            <label style="font-size:0.74rem; color:var(--text-dim);" data-i18n="trade_cash">Dinheiro ($)</label>
+            <input type="number" id="tradeGiveCash" min="0" value="0" oninput="previewTradeVerdict()">
+          </div>
+          <label class="toggle-row" style="margin-top:6px; padding:6px 8px;">
+            <span style="font-size:0.76rem;" data-i18n="trade_goojf">Carta Sair da Prisão</span>
+            <input type="checkbox" id="tradeGiveJail" onchange="previewTradeVerdict()">
+          </label>
+          <div class="trade-prop-list" id="tradeGiveProps"></div>
+        </div>
+        <div class="trade-col">
+          <strong style="color:#7dd3fc;" data-i18n="trade_you_get">Você pede</strong>
+          <div style="margin-top:6px;">
+            <label style="font-size:0.74rem; color:var(--text-dim);" data-i18n="trade_cash">Dinheiro ($)</label>
+            <input type="number" id="tradeGetCash" min="0" value="0" oninput="previewTradeVerdict()">
+          </div>
+          <label class="toggle-row" style="margin-top:6px; padding:6px 8px;">
+            <span style="font-size:0.76rem;" data-i18n="trade_goojf">Carta Sair da Prisão</span>
+            <input type="checkbox" id="tradeGetJail" onchange="previewTradeVerdict()">
+          </label>
+          <div class="trade-prop-list" id="tradeGetProps"></div>
+        </div>
+      </div>
+      <div class="verdict-box" id="tradeVerdict">—</div>
+      <div class="action-grid" style="margin-top:12px;">
+        <button class="btn btn-primary" id="btnSendTrade" onclick="executeHumanTrade()" data-i18n="btn_send_trade">Enviar Proposta</button>
+        <button class="btn btn-ghost" onclick="closeModal('tradeModal')" data-i18n="btn_cancel">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOT-INITIATED TRADE MODAL -->
+  <div class="modal-backdrop hidden" id="incomingTradeModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 data-i18n="incoming_trade_title">Proposta Recebida!</h2>
+      </div>
+      <div id="incomingTradeBody" style="font-size:0.9rem; color:var(--text-dim);"></div>
+      <div class="action-grid" style="margin-top:14px;">
+        <button class="btn btn-emerald" onclick="respondIncomingTrade(true)" data-i18n="btn_accept">Aceitar Troca</button>
+        <button class="btn btn-danger" onclick="respondIncomingTrade(false)" data-i18n="btn_decline">Recusar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PORTFOLIO MODAL -->
+  <div class="modal-backdrop hidden" id="portfolioModal" onclick="if(event.target===this)closeModal('portfolioModal')">
+    <div class="modal-content" style="max-width:620px;">
+      <div class="modal-header">
+        <h2 id="portfolioTitle">Propriedades</h2>
+        <button class="modal-close" onclick="closeModal('portfolioModal')">&times;</button>
+      </div>
+      <div id="portfolioBody" style="display:grid; gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- AUCTION PICKER MODAL (Human can trigger auction on any unowned space) -->
+  <div class="modal-backdrop hidden" id="auctionPickModal" onclick="if(event.target===this)closeModal('auctionPickModal')">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 data-i18n="pick_auction_title">Escolher Propriedade para Leilão</h2>
+        <button class="modal-close" onclick="closeModal('auctionPickModal')">&times;</button>
+      </div>
+      <select id="selAuctionPick"></select>
+      <div style="margin-top:12px;">
+        <button class="btn btn-primary btn-lg" onclick="startPickedAuction()" data-i18n="btn_start_auction">Iniciar Leilão</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-bar hidden" id="toastBar"></div>
+
+  <script>
+    'use strict';
+
+    const SAVE_KEY = 'boardbots_monopoly_state_v1';
+    const LANG_KEY = 'boardbots_lang';
+    const XMAS_KEY = 'boardbots_monopoly_xmas';
+
+    const GROUP_COLORS = {
+      brown: '#8b5a2b',
+      lightblue: '#7ec8e3',
+      pink: '#d9468f',
+      orange: '#ea7a23',
+      red: '#d62828',
+      yellow: '#eab308',
+      green: '#16984b',
+      darkblue: '#1d4ed8',
+      railroad: '#4b5563',
+      utility: '#64748b'
+    };
+
+    const GROUP_SIZES = {
+      brown: 2, lightblue: 3, pink: 3, orange: 3,
+      red: 3, yellow: 3, green: 3, darkblue: 2,
+      railroad: 4, utility: 2
+    };
+
+    // Exact official Classic Monopoly 40 spaces (verified against rules.pdf)
+    // Mapped 1:1 to classic PT (translated) & Banco Imobiliário (BR) names
+    const SPACES = [
+      { id: 0, type: 'go', en: 'GO', pt: 'Início (GO)', br: 'Início' },
+      { id: 1, type: 'street', group: 'brown', price: 60, houseCost: 50, rent: [2, 10, 30, 90, 160, 250], en: 'Mediterranean Ave', pt: 'Av. Mediterrâneo', br: 'Av. Sumaré' },
+      { id: 2, type: 'chest', en: 'Community Chest', pt: 'Cofre Comunitário', br: 'Cofre / Revés' },
+      { id: 3, type: 'street', group: 'brown', price: 60, houseCost: 50, rent: [4, 20, 60, 180, 320, 450], en: 'Baltic Ave', pt: 'Av. Báltica', br: 'Av. Rebouças' },
+      { id: 4, type: 'tax', amount: 200, en: 'Income Tax', pt: 'Imposto de Renda', br: 'Imposto de Renda' },
+      { id: 5, type: 'railroad', group: 'railroad', price: 200, rent: [25, 50, 100, 200], en: 'Reading Railroad', pt: 'Ferrovia Reading', br: 'Ferrovia Central' },
+      { id: 6, type: 'street', group: 'lightblue', price: 100, houseCost: 50, rent: [6, 30, 90, 270, 400, 550], en: 'Oriental Ave', pt: 'Av. Oriental', br: 'Av. Brasil' },
+      { id: 7, type: 'chance', en: 'Chance', pt: 'Sorte', br: 'Sorte ou Revés' },
+      { id: 8, type: 'street', group: 'lightblue', price: 100, houseCost: 50, rent: [6, 30, 90, 270, 400, 550], en: 'Vermont Ave', pt: 'Av. Vermont', br: 'Rua Augusta' },
+      { id: 9, type: 'street', group: 'lightblue', price: 120, houseCost: 50, rent: [8, 40, 100, 300, 450, 600], en: 'Connecticut Ave', pt: 'Av. Connecticut', br: 'Av. Brigadeiro' },
+      { id: 10, type: 'jail', en: 'Jail / Just Visiting', pt: 'Prisão / Visitando', br: 'Prisão / Visitando' },
+      { id: 11, type: 'street', group: 'pink', price: 140, houseCost: 100, rent: [10, 50, 150, 450, 625, 750], en: 'St. Charles Place', pt: 'Praça St. Charles', br: 'Rua Oscar Freire' },
+      { id: 12, type: 'utility', group: 'utility', price: 150, en: 'Electric Company', pt: 'Companhia Elétrica', br: 'Companhia Elétrica' },
+      { id: 13, type: 'street', group: 'pink', price: 140, houseCost: 100, rent: [10, 50, 150, 450, 625, 750], en: 'States Ave', pt: 'Av. States', br: 'Alameda Lorena' },
+      { id: 14, type: 'street', group: 'pink', price: 160, houseCost: 100, rent: [12, 60, 180, 500, 700, 900], en: 'Virginia Ave', pt: 'Av. Virginia', br: 'Av. Europa' },
+      { id: 15, type: 'railroad', group: 'railroad', price: 200, rent: [25, 50, 100, 200], en: 'Pennsylvania Railroad', pt: 'Ferrovia Pennsylvania', br: 'Ferrovia do Sul' },
+      { id: 16, type: 'street', group: 'orange', price: 180, houseCost: 100, rent: [14, 70, 200, 550, 750, 950], en: 'St. James Place', pt: 'Praça St. James', br: 'Av. Atlântica' },
+      { id: 17, type: 'chest', en: 'Community Chest', pt: 'Cofre Comunitário', br: 'Cofre / Revés' },
+      { id: 18, type: 'street', group: 'orange', price: 180, houseCost: 100, rent: [14, 70, 200, 550, 750, 950], en: 'Tennessee Ave', pt: 'Av. Tennessee', br: 'Av. Copacabana' },
+      { id: 19, type: 'street', group: 'orange', price: 200, houseCost: 100, rent: [16, 80, 220, 600, 800, 1000], en: 'New York Ave', pt: 'Av. New York', br: 'Av. Vieira Souto' },
+      { id: 20, type: 'parking', en: 'Free Parking', pt: 'Estacionamento Grátis', br: 'Parada Livre' },
+      { id: 21, type: 'street', group: 'red', price: 220, houseCost: 150, rent: [18, 90, 250, 700, 875, 1050], en: 'Kentucky Ave', pt: 'Av. Kentucky', br: 'Av. Ipiranga' },
+      { id: 22, type: 'chance', en: 'Chance', pt: 'Sorte', br: 'Sorte ou Revés' },
+      { id: 23, type: 'street', group: 'red', price: 220, houseCost: 150, rent: [18, 90, 250, 700, 875, 1050], en: 'Indiana Ave', pt: 'Av. Indiana', br: 'Av. São João' },
+      { id: 24, type: 'street', group: 'red', price: 240, houseCost: 150, rent: [20, 100, 300, 750, 925, 1100], en: 'Illinois Ave', pt: 'Av. Illinois', br: 'Av. Paulista' },
+      { id: 25, type: 'railroad', group: 'railroad', price: 200, rent: [25, 50, 100, 200], en: 'B. & O. Railroad', pt: 'Ferrovia B. & O.', br: 'Ferrovia do Norte' },
+      { id: 26, type: 'street', group: 'yellow', price: 260, houseCost: 150, rent: [22, 110, 330, 800, 975, 1150], en: 'Atlantic Ave', pt: 'Av. Atlantic', br: 'Av. Faria Lima' },
+      { id: 27, type: 'street', group: 'yellow', price: 260, houseCost: 150, rent: [22, 110, 330, 800, 975, 1150], en: 'Ventnor Ave', pt: 'Av. Ventnor', br: 'Av. Juscelino' },
+      { id: 28, type: 'utility', group: 'utility', price: 150, en: 'Water Works', pt: 'Companhia de Água', br: 'Companhia de Água' },
+      { id: 29, type: 'street', group: 'yellow', price: 280, houseCost: 150, rent: [24, 120, 360, 850, 1025, 1200], en: 'Marvin Gardens', pt: 'Jardins Marvin', br: 'Av. Cidade Jardim' },
+      { id: 30, type: 'gotojail', en: 'Go To Jail', pt: 'Vá para a Prisão', br: 'Vá para a Prisão' },
+      { id: 31, type: 'street', group: 'green', price: 300, houseCost: 200, rent: [26, 130, 390, 900, 1100, 1275], en: 'Pacific Ave', pt: 'Av. Pacific', br: 'Av. Higienópolis' },
+      { id: 32, type: 'street', group: 'green', price: 300, houseCost: 200, rent: [26, 130, 390, 900, 1100, 1275], en: 'North Carolina Ave', pt: 'Av. Carolina do Norte', br: 'Av. Pacaembu' },
+      { id: 33, type: 'chest', en: 'Community Chest', pt: 'Cofre Comunitário', br: 'Cofre / Revés' },
+      { id: 34, type: 'street', group: 'green', price: 320, houseCost: 200, rent: [28, 150, 450, 1000, 1200, 1400], en: 'Pennsylvania Ave', pt: 'Av. Pennsylvania', br: 'Av. Nove de Julho' },
+      { id: 35, type: 'railroad', group: 'railroad', price: 200, rent: [25, 50, 100, 200], en: 'Short Line', pt: 'Ferrovia Short Line', br: 'Ferrovia do Oeste' },
+      { id: 36, type: 'chance', en: 'Chance', pt: 'Sorte', br: 'Sorte ou Revés' },
+      { id: 37, type: 'street', group: 'darkblue', price: 350, houseCost: 200, rent: [35, 175, 500, 1100, 1300, 1500], en: 'Park Place', pt: 'Park Place', br: 'Jardins' },
+      { id: 38, type: 'tax', amount: 100, en: 'Luxury Tax', pt: 'Taxa de Luxo', br: 'Taxa de Riqueza' },
+      { id: 39, type: 'street', group: 'darkblue', price: 400, houseCost: 200, rent: [50, 200, 600, 1400, 1700, 2000], en: 'Boardwalk', pt: 'Boardwalk', br: 'Morumbi' }
+    ];
+
+    const PERSONALITIES = {
+      magnate: {
+        reserve: 160,
+        buildBuffer: 120,
+        auctionMult: 1.25,
+        monopolyMult: 1.6,
+        rrMult: 1.0,
+        utilMult: 0.85,
+        tradeAcceptMargin: 0.96,
+        namePt: 'Barão Monteiro',
+        nameEn: 'Arthur Sterling',
+        color: '#b8323e',
+        initial: 'M'
+      },
+      speculator: {
+        reserve: 240,
+        buildBuffer: 180,
+        auctionMult: 1.12,
+        monopolyMult: 1.45,
+        rrMult: 1.45,
+        utilMult: 1.28,
+        tradeAcceptMargin: 1.04,
+        namePt: 'Helena Duarte',
+        nameEn: 'Clara Vance',
+        color: '#1d6fa5',
+        initial: 'E'
+      },
+      conservative: {
+        reserve: 400,
+        buildBuffer: 320,
+        auctionMult: 0.92,
+        monopolyMult: 1.28,
+        rrMult: 0.95,
+        utilMult: 0.8,
+        tradeAcceptMargin: 1.14,
+        namePt: 'Dr. Campos',
+        nameEn: 'Edward Finch',
+        color: '#2c7a52',
+        initial: 'C'
+      }
+    };
+
+    const I18N = {
+      pt: {
+        hero_title: 'Monopoly Solo Bot',
+        hero_title_banco: 'Banco Imobiliário Solo Bot',
+        hero_subtitle: 'Mesa de banco clássica com 1 a 3 rivais autônomos, leilões automáticos, dados 3D e trocas estratégicas.',
+        badge_classic: '40 Casas • $1.500',
+        badge_xmas: 'Edição de Natal',
+        aria_xmas: 'Alternar modo Natal',
+        aria_sfx: 'Alternar efeitos sonoros',
+        aria_reset: 'Reiniciar partida',
+        aria_help: 'Ajuda e regras',
+        setup_title: 'Configuração da Partida',
+        lbl_edition: 'Nomes do Tabuleiro (PT)',
+        opt_edition_monopoly: 'Monopoly Clássico',
+        opt_edition_banco: 'Banco Imobiliário (BR)',
+        lbl_player_name: 'Seu Nome na Mesa',
+        lbl_bot_count: 'Número de Bots Rivais',
+        opt_1bot: '1 Bot (2 jog.)',
+        opt_2bots: '2 Bots (3 jog.)',
+        opt_3bots: '3 Bots (4 jog.)',
+        lbl_victory: 'Condição de Vitória',
+        opt_vic_classic: 'Falência Clássica',
+        opt_vic_20: '20 Rodadas',
+        opt_vic_30: '30 Rodadas',
+        lbl_xmas_mode: 'Modo Festivo de Natal',
+        desc_xmas_mode: 'Neve discreta e detalhes dourado/carmesim na mesa.',
+        btn_start_game: 'Abrir o Banco & Iniciar',
+        btn_resume_game: 'Continuar Partida Salva',
+        personalities_title: 'Personalidades dos Bots',
+        pers_magnate_name: 'Magnata',
+        pers_magnate_desc: 'Agressivo em monopólios, constrói rápido e mantém reserva baixa de caixa.',
+        pers_speculator_name: 'Especulador',
+        pers_speculator_desc: 'Valoriza ferrovias, serviços públicos e lances oportunistas em leilões.',
+        pers_conservative_name: 'Conservador',
+        pers_conservative_desc: 'Guarda caixa de segurança, prioriza bairros econômicos e evita risco.',
+        setup_check_title: 'Checklist de Setup Físico',
+        chk_1: 'Abra o tabuleiro clássico de 40 casas e separe os baralhos de Sorte/Chance e Cofre/Revés embaralhados.',
+        chk_2: 'Separe $1.500 iniciais para o seu personagem (2×$500, 2×$100, 2×$50, 6×$20, 5×$10, 5×$5, 5×$1).',
+        chk_3: 'Deixe 32 casas, 12 hotéis e os títulos de propriedade visíveis junto ao Banco.',
+        chk_4: 'Posicione seu peão e os peões dos bots na casa Início (GO). Os bots usam os dados 3D do app.',
+        chk_5: 'Quando um bot cair em Sorte/Cofre, compre a carta física na mesa e selecione o efeito no app.',
+        panel_board: 'Tabuleiro (40 Casas)',
+        board_hint: 'Toque para ver ficha',
+        panel_players: 'Livro-Caixa dos Jogadores',
+        panel_console: 'Mesa do Banqueiro',
+        panel_deed: 'Ficha da Casa',
+        panel_log: 'Crônica do Banco',
+        dice_ready: 'Dados prontos',
+        btn_bot_roll: 'Rolar Dados do Bot',
+        btn_end_turn: 'Finalizar Turno',
+        btn_human_roll: 'Rolar Dados (Opcional)',
+        btn_trade: 'Propor Troca',
+        btn_my_props: 'Minhas Propriedades',
+        human_quick_title: 'Registro Rápido do Seu Turno',
+        btn_set_pos: 'Mover & Resolver',
+        btn_plus_go: '+ $200 (Início)',
+        btn_plus_custom: '+ Valor',
+        btn_minus_custom: '- Valor',
+        btn_start_auction: 'Iniciar Leilão',
+        btn_bankrupt: 'Falência',
+        btn_close: 'Fechar',
+        btn_home: 'Voltar ao Board Bots',
+        btn_bmc: 'Buy me a coffee',
+        credits_html: '<strong>Monopoly &amp; Banco Imobiliário Solo Bot</strong> — ferramenta companheira não-oficial feita por <strong>Thiago Colletes de Carvalho</strong>. Monopoly © Hasbro / Parker Brothers. Banco Imobiliário © Estrela.',
+        help_title: 'Guia & Regras do Bot',
+        help_1_t: 'Visão Geral',
+        help_1_b: 'Este companion app automatiza 1 a 3 bots rivais no Monopoly Clássico (40 casas, $1.500 iniciais, sem Speed Die). No idioma PT você pode alternar entre os nomes traduzidos do Monopoly ou o mapeamento 1:1 para Banco Imobiliário (BR), mantendo a matemática oficial.',
+        help_2_t: 'Como os Bots Tomam Decisões',
+        help_2_l1: 'Magnata: reserva baixa ($160), busca monopólios rapidamente e constrói casas/hotéis agressivamente.',
+        help_2_l2: 'Especulador: reserva média ($240), valoriza ferrovias/serviços públicos e dá lances fortes em leilões.',
+        help_2_l3: 'Conservador: reserva alta ($400), prioriza grupos baratos e evita risco de hipoteca precoce.',
+        help_3_t: 'Sorte/Chance & Cofre/Revés',
+        help_3_b: 'Sempre que um bot cai em uma casa de carta, o app abre um seletor rápido para você indicar qual efeito saiu no baralho físico da sua mesa (receber/pagar valor, ir para uma casa, prisão, sair livre da prisão, reparos por casa/hotel ou pagamento entre todos).',
+        help_4_t: 'Leilões e Trocas',
+        help_4_b: 'Se qualquer jogador recusar uma propriedade sem dono, ela vai a leilão pela regra oficial. Cada bot possui um teto secreto baseado em personalidade e valor estratégico. Você também pode propor trocas a qualquer bot (e eles podem propor trocas a você quando precisarem fechar um grupo).',
+        help_5_t: 'Condições de Vitória & Construção',
+        help_5_b: 'Construção sempre uniforme (máximo 1 casa de diferença no grupo), respeitando o estoque do Banco (32 casas e 12 hotéis). Na falência clássica vence o último jogador ativo; no modo 20 ou 30 rodadas vence quem tiver maior patrimônio líquido.',
+        card_custom_move: 'Mover para Casa Específica',
+        card_custom_cash: 'Valor Personalizado ($ positivo recebe, negativo paga)',
+        btn_apply: 'Aplicar',
+        auction_title: 'Leilão Oficial do Banco',
+        auction_high_bid: 'Maior Lance',
+        auction_leader: 'Líder',
+        btn_pass: 'Passar',
+        btn_continue: 'Continuar',
+        trade_title: 'Negociação de Propriedades',
+        trade_partner: 'Negociar com',
+        trade_you_give: 'Você oferece',
+        trade_you_get: 'Você pede',
+        trade_cash: 'Dinheiro ($)',
+        trade_goojf: 'Carta Sair da Prisão',
+        btn_send_trade: 'Enviar Proposta',
+        btn_cancel: 'Cancelar',
+        incoming_trade_title: 'Proposta Recebida!',
+        btn_accept: 'Aceitar Troca',
+        btn_decline: 'Recusar',
+        pick_auction_title: 'Escolher Propriedade para Leilão',
+        vic_title: 'Fim de Partida',
+        btn_play_again: 'Jogar Novamente',
+        turn_label: 'Turno Atual',
+        round_word: 'Rodada',
+        houses_word: 'Casas',
+        hotels_word: 'Hotéis',
+        human_role: 'Jogador Humano',
+        in_jail: 'Preso',
+        bankrupt_tag: 'FALIDO',
+        net_worth: 'Patrimônio',
+        buy_btn: 'Comprar',
+        pay_rent_btn: 'Pagar Aluguel',
+        mortgage_btn: 'Hipotecar',
+        unmortgage_btn: 'Deshipotecar',
+        build_btn: '+1 Casa',
+        sell_h_btn: '-1 Casa',
+        doubles_again: 'Dupla! Role novamente.'
+      },
+      en: {
+        hero_title: 'Monopoly Solo Bot',
+        hero_title_banco: 'Monopoly Solo Bot',
+        hero_subtitle: 'Classic banker\'s desk companion with 1–3 autonomous rivals, automatic auctions, 3D dice, and strategic trading.',
+        badge_classic: '40 Spaces • $1,500',
+        badge_xmas: 'Christmas Edition',
+        aria_xmas: 'Toggle Christmas mode',
+        aria_sfx: 'Toggle sound effects',
+        aria_reset: 'Reset match',
+        aria_help: 'Help & rules',
+        setup_title: 'Match Setup',
+        lbl_edition: 'Board Names',
+        opt_edition_monopoly: 'Classic Monopoly',
+        opt_edition_banco: 'Banco Imobiliário (BR)',
+        lbl_player_name: 'Your Name',
+        lbl_bot_count: 'Number of Rival Bots',
+        opt_1bot: '1 Bot (2p)',
+        opt_2bots: '2 Bots (3p)',
+        opt_3bots: '3 Bots (4p)',
+        lbl_victory: 'Victory Condition',
+        opt_vic_classic: 'Classic Bankruptcy',
+        opt_vic_20: '20 Rounds',
+        opt_vic_30: '30 Rounds',
+        lbl_xmas_mode: 'Festive Christmas Mode',
+        desc_xmas_mode: 'Subtle falling snow and crimson-brass accents.',
+        btn_start_game: 'Open the Bank & Start',
+        btn_resume_game: 'Resume Saved Match',
+        personalities_title: 'Bot Personalities',
+        pers_magnate_name: 'Tycoon',
+        pers_magnate_desc: 'Aggressive monopoly hunter, builds fast, keeps a lean cash reserve.',
+        pers_speculator_name: 'Speculator',
+        pers_speculator_desc: 'Values railroads, utilities, and opportunistic auction snipes.',
+        pers_conservative_name: 'Conservative',
+        pers_conservative_desc: 'Keeps a high cash cushion, favors affordable sets, avoids early risk.',
+        setup_check_title: 'Physical Setup Checklist',
+        chk_1: 'Set up the classic 40-space board with shuffled Chance and Community Chest decks.',
+        chk_2: 'Hand yourself $1,500 starting cash (2×$500, 2×$100, 2×$50, 6×$20, 5×$10, 5×$5, 5×$1).',
+        chk_3: 'Keep 32 houses, 12 hotels, and Title Deeds organized by the Bank.',
+        chk_4: 'Place all tokens on GO. Bots roll using the app\'s 3D dice tray.',
+        chk_5: 'When a bot lands on Chance/Community Chest, draw the physical card and pick its effect here.',
+        panel_board: 'Board (40 Spaces)',
+        board_hint: 'Tap for deed',
+        panel_players: 'Player Ledger',
+        panel_console: 'Banker\'s Desk',
+        panel_deed: 'Space Deed',
+        panel_log: 'Bank Chronicle',
+        dice_ready: 'Dice ready',
+        btn_bot_roll: 'Roll Bot Dice',
+        btn_end_turn: 'End Turn',
+        btn_human_roll: 'Roll Dice (Optional)',
+        btn_trade: 'Propose Trade',
+        btn_my_props: 'My Properties',
+        human_quick_title: 'Quick Turn Tracker',
+        btn_set_pos: 'Move & Resolve',
+        btn_plus_go: '+ $200 (GO)',
+        btn_plus_custom: '+ Cash',
+        btn_minus_custom: '- Cash',
+        btn_start_auction: 'Start Auction',
+        btn_bankrupt: 'Bankrupt',
+        btn_close: 'Close',
+        btn_home: 'Back to Board Bots',
+        btn_bmc: 'Buy me a coffee',
+        credits_html: '<strong>Monopoly Solo Bot</strong> — unofficial companion tool made by <strong>Thiago Colletes de Carvalho</strong>. Monopoly © Hasbro / Parker Brothers.',
+        help_title: 'Bot Guide & Rules',
+        help_1_t: 'Overview',
+        help_1_b: 'This companion app runs 1 to 3 autonomous bots for Classic Monopoly (40 spaces, $1,500 starting cash, no Speed Die). Official rules apply for buying, auctions, rent, mortgages, even building, and jail.',
+        help_2_t: 'Bot Personalities',
+        help_2_l1: 'Tycoon: low reserve ($160), aggressively chases monopolies and builds houses/hotels.',
+        help_2_l2: 'Speculator: medium reserve ($240), prioritizes railroads/utilities and strong auctions.',
+        help_2_l3: 'Conservative: high reserve ($400), favors affordable groups and avoids early mortgage risk.',
+        help_3_t: 'Chance & Community Chest',
+        help_3_b: 'Whenever a bot lands on a card space, the app prompts you to pick the effect drawn from your physical deck (cash, move to space, Go To Jail, Get Out of Jail Free, repairs per house/hotel, or collect/pay each player).',
+        help_4_t: 'Auctions & Trading',
+        help_4_b: 'Declining an unowned property triggers an official Bank auction where bots bid up to a hidden personality-driven max. Trading is bidirectional: propose deals to any bot, or respond when a bot offers a trade to complete a set.',
+        help_5_t: 'Victory & Building Shortages',
+        help_5_b: 'Building is strictly even across each color group and respects the Bank supply (32 houses / 12 hotels). Play until bankruptcy or choose a 20/30-round net worth limit.',
+        card_custom_move: 'Move to Specific Space',
+        card_custom_cash: 'Custom Cash ($ positive receive, negative pay)',
+        btn_apply: 'Apply',
+        auction_title: 'Official Bank Auction',
+        auction_high_bid: 'Highest Bid',
+        auction_leader: 'Leader',
+        btn_pass: 'Pass',
+        btn_continue: 'Continue',
+        trade_title: 'Property Trade Desk',
+        trade_partner: 'Trade with',
+        trade_you_give: 'You offer',
+        trade_you_get: 'You request',
+        trade_cash: 'Cash ($)',
+        trade_goojf: 'Get Out of Jail Free',
+        btn_send_trade: 'Send Offer',
+        btn_cancel: 'Cancel',
+        incoming_trade_title: 'Incoming Trade Offer!',
+        btn_accept: 'Accept Trade',
+        btn_decline: 'Decline',
+        pick_auction_title: 'Pick Property for Auction',
+        vic_title: 'Game Over',
+        btn_play_again: 'Play Again',
+        turn_label: 'Current Turn',
+        round_word: 'Round',
+        houses_word: 'Houses',
+        hotels_word: 'Hotels',
+        human_role: 'Human Player',
+        in_jail: 'In Jail',
+        bankrupt_tag: 'BANKRUPT',
+        net_worth: 'Net Worth',
+        buy_btn: 'Buy',
+        pay_rent_btn: 'Pay Rent',
+        mortgage_btn: 'Mortgage',
+        unmortgage_btn: 'Unmortgage',
+        build_btn: '+1 House',
+        sell_h_btn: '-1 House',
+        doubles_again: 'Doubles! Roll again.'
+      }
+    };
+
+    // App State
+    let lang = localStorage.getItem(LANG_KEY) || 'pt';
+    let setupEdition = 'monopoly';
+    let setupBotCount = 3;
+    let setupRoundLimit = 0;
+    let setupBotPersonalities = ['magnate', 'speculator', 'conservative'];
+    let game = null;
+    let diceBox = null;
+    let diceBoxPromise = null;
+    let pendingCardCtx = null;
+    let activeAuction = null;
+    let incomingTrade = null;
+    let toastTimer = null;
+
+    function S() { return I18N[lang] || I18N.pt; }
+
+    function spaceName(spaceId) {
+      const sp = SPACES[spaceId];
+      if (!sp) return '';
+      if (lang === 'en') return sp.en;
+      const ed = game ? game.edition : setupEdition;
+      return ed === 'banco' ? sp.br : sp.pt;
+    }
+
+    function personalityLabel(key) {
+      const s = S();
+      if (key === 'magnate') return s.pers_magnate_name;
+      if (key === 'speculator') return s.pers_speculator_name;
+      return s.pers_conservative_name;
+    }
+
+    function personalityDesc(key) {
+      const s = S();
+      if (key === 'magnate') return s.pers_magnate_desc;
+      if (key === 'speculator') return s.pers_speculator_desc;
+      return s.pers_conservative_desc;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBar');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function sfx(key, vol = 0.55) {
+      if (window.ThemeKit && typeof window.ThemeKit.playSfx === 'function') {
+        window.ThemeKit.playSfx(key, { volume: vol });
+      }
+    }
+
+    function updateCoverArt() {
+      const ed = game ? game.edition : setupEdition;
+      const useBr = lang === 'pt' && ed === 'banco';
+      const src = useBr ? '../assets/art/banco_imobiliario.webp' : '../assets/art/monopoly.webp';
+      document.getElementById('heroCoverImg').src = src;
+      document.getElementById('footerCoverImg').src = src;
+      const titleEl = document.getElementById('heroTitle');
+      titleEl.textContent = useBr ? S().hero_title_banco : S().hero_title;
+    }
+
+    function setLang(newLang) {
+      lang = newLang === 'en' ? 'en' : 'pt';
+      localStorage.setItem(LANG_KEY, lang);
+      document.documentElement.lang = lang === 'en' ? 'en' : 'pt-BR';
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+      document.getElementById('editionGroup').classList.toggle('hidden', lang !== 'pt');
+      applyI18n();
+      updateCoverArt();
+      renderBotConfigList();
+      if (game && !document.getElementById('view-game').classList.contains('hidden')) {
+        renderAll();
+      }
+    }
+
+    function applyI18n() {
+      const s = S();
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (s[k] !== undefined) el.textContent = s[k];
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach(el => {
+        const k = el.getAttribute('data-i18n-html');
+        if (s[k] !== undefined) el.innerHTML = s[k];
+      });
+      document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+        const k = el.getAttribute('data-i18n-aria');
+        if (s[k] !== undefined) el.setAttribute('aria-label', s[k]);
+      });
+    }
+
+    function toggleSound() {
+      if (!window.ThemeKit) return;
+      const on = window.ThemeKit.toggleSfx();
+      document.getElementById('iconSfxOn').classList.toggle('hidden', !on);
+      document.getElementById('iconSfxOff').classList.toggle('hidden', on);
+      if (on) sfx('ui-click', 0.5);
+    }
+
+    function initSnow() {
+      const layer = document.getElementById('snowLayer');
+      if (layer.children.length > 0) return;
+      for (let i = 0; i < 24; i++) {
+        const f = document.createElement('div');
+        f.className = 'snowflake';
+        f.textContent = i % 3 === 0 ? '❄' : '•';
+        f.style.left = Math.random() * 100 + 'vw';
+        f.style.fontSize = (8 + Math.random() * 10) + 'px';
+        f.style.animationDuration = (9 + Math.random() * 12) + 's';
+        f.style.animationDelay = (-Math.random() * 15) + 's';
+        layer.appendChild(f);
+      }
+    }
+
+    function toggleChristmasTheme(forceVal) {
+      const next = typeof forceVal === 'boolean' ? forceVal : !document.body.classList.contains('theme-christmas');
+      document.body.classList.toggle('theme-christmas', next);
+      document.getElementById('btnXmasToggle').classList.toggle('active', next);
+      const chk = document.getElementById('chkXmasSetup');
+      if (chk) chk.checked = next;
+      localStorage.setItem(XMAS_KEY, next ? '1' : '0');
+      initSnow();
+    }
+
+    // Setup handlers
+    function setEdition(ed) {
+      setupEdition = ed;
+      document.querySelectorAll('[data-edition]').forEach(b => b.classList.toggle('active', b.dataset.edition === ed));
+      updateCoverArt();
+      sfx('ui-click', 0.4);
+    }
+
+    function setBotCount(n) {
+      setupBotCount = n;
+      document.querySelectorAll('[data-bots]').forEach(b => b.classList.toggle('active', Number(b.dataset.bots) === n));
+      renderBotConfigList();
+      sfx('ui-click', 0.4);
+    }
+
+    function setRoundLimit(lim) {
+      setupRoundLimit = lim;
+      document.querySelectorAll('[data-limit]').forEach(b => b.classList.toggle('active', Number(b.dataset.limit) === lim));
+      sfx('ui-click', 0.4);
+    }
+
+    function setBotPersonality(idx, pers) {
+      setupBotPersonalities[idx] = pers;
+      renderBotConfigList();
+    }
+
+    function renderBotConfigList() {
+      const wrap = document.getElementById('botConfigList');
+      wrap.innerHTML = '';
+      for (let i = 0; i < setupBotCount; i++) {
+        const key = setupBotPersonalities[i] || 'magnate';
+        const p = PERSONALITIES[key];
+        const card = document.createElement('div');
+        card.className = 'bot-config-card';
+        const name = lang === 'en' ? p.nameEn : p.namePt;
+        card.innerHTML = `
+          <div class="token-dot" style="background:${p.color};">${p.initial}</div>
+          <div>
+            <div class="bot-meta-name">${name}</div>
+            <div class="bot-meta-desc">${personalityDesc(key)}</div>
+          </div>
+          <select aria-label="Bot ${i + 1}" onchange="setBotPersonality(${i}, this.value)">
+            <option value="magnate" ${key === 'magnate' ? 'selected' : ''}>${personalityLabel('magnate')}</option>
+            <option value="speculator" ${key === 'speculator' ? 'selected' : ''}>${personalityLabel('speculator')}</option>
+            <option value="conservative" ${key === 'conservative' ? 'selected' : ''}>${personalityLabel('conservative')}</option>
+          </select>
+        `;
+        wrap.appendChild(card);
+      }
+    }
+
+    // 3D Dice Box (lazy init inside visible container)
+    async function ensureDiceBox() {
+      if (diceBox) return diceBox;
+      if (diceBoxPromise) return diceBoxPromise;
+      diceBoxPromise = (async () => {
+        try {
+          const { loadDiceBox } = await import('../assets/dice-roller.js');
+          const box = await loadDiceBox({
+            container: '#dice-box',
+            theme: 'wooden',
+            scale: 24,
+            timeoutMs: 4500
+          });
+          diceBox = box;
+          return box;
+        } catch (err) {
+          console.warn('3D Dice fallback to 2D:', err);
+          return null;
+        }
+      })();
+      return diceBoxPromise;
+    }
+
+    async function rollTwoDice() {
+      const box = await ensureDiceBox();
+      let d1 = Math.floor(Math.random() * 6) + 1;
+      let d2 = Math.floor(Math.random() * 6) + 1;
+      const fallback = document.getElementById('dice2d');
+      if (box) {
+        try {
+          fallback.classList.add('hidden');
+          const { rollDiceSafe, sanitizeDie } = await import('../assets/dice-roller.js');
+          const res = await rollDiceSafe(box, '2d6', 4800);
+          if (Array.isArray(res) && res.length >= 2) {
+            d1 = sanitizeDie(res[0].value, 6);
+            d2 = sanitizeDie(res[1].value, 6);
+          } else if (Array.isArray(res) && res[0] && Array.isArray(res[0].rolls) && res[0].rolls.length >= 2) {
+            d1 = sanitizeDie(res[0].rolls[0].value, 6);
+            d2 = sanitizeDie(res[0].rolls[1].value, 6);
+          }
+          setTimeout(() => {
+            document.getElementById('die1Face').textContent = d1;
+            document.getElementById('die2Face').textContent = d2;
+            fallback.classList.remove('hidden');
+          }, 900);
+        } catch (err) {
+          console.warn('Dice roll timeout, using random:', err);
+          fallback.classList.remove('hidden');
+          sfx('dice-tray', 0.65);
+        }
+      } else {
+        fallback.classList.remove('hidden');
+        sfx('dice-tray', 0.65);
+        if ('vibrate' in navigator) navigator.vibrate(25);
+      }
+      document.getElementById('die1Face').textContent = d1;
+      document.getElementById('die2Face').textContent = d2;
+      const total = d1 + d2;
+      const dbl = d1 === d2;
+      document.getElementById('diceReadout').textContent = `${d1} + ${d2} = ${total}${dbl ? (lang === 'en' ? ' (DOUBLES!)' : ' (DUPLA!)') : ''}`;
+      return { d1, d2, total, doubles: dbl };
+    }
+
+    // Create New Game
+    function startNewGame() {
+      const humanName = (document.getElementById('inputPlayerName').value || '').trim() || (lang === 'en' ? 'You' : 'Você');
+      const players = [{
+        id: 0,
+        name: humanName,
+        isBot: false,
+        personality: null,
+        color: '#d9a441',
+        initial: humanName.charAt(0).toUpperCase(),
+        cash: 1500,
+        pos: 0,
+        inJail: false,
+        jailTurns: 0,
+        goojf: 0,
+        bankrupt: false
+      }];
+
+      for (let i = 0; i < setupBotCount; i++) {
+        const key = setupBotPersonalities[i] || 'magnate';
+        const p = PERSONALITIES[key];
+        players.push({
+          id: i + 1,
+          name: (lang === 'en' ? p.nameEn : p.namePt) + (setupBotPersonalities.slice(0, setupBotCount).filter(x => x === key).length > 1 ? ` ${i + 1}` : ''),
+          isBot: true,
+          personality: key,
+          color: p.color,
+          initial: p.initial,
+          cash: 1500,
+          pos: 0,
+          inJail: false,
+          jailTurns: 0,
+          goojf: 0,
+          bankrupt: false
+        });
+      }
+
+      const deeds = {};
+      SPACES.forEach(sp => {
+        if (sp.price) {
+          deeds[sp.id] = { owner: null, houses: 0, mortgaged: false };
+        }
+      });
+
+      game = {
+        edition: setupEdition,
+        roundLimit: setupRoundLimit,
+        round: 1,
+        turnIdx: 0,
+        doublesCount: 0,
+        botRolled: false,
+        needsExtraRoll: false,
+        lastRoll: 0,
+        bankHouses: 32,
+        bankHotels: 12,
+        players,
+        deeds,
+        logs: [],
+        gameOver: false,
+        winnerId: null
+      };
+
+      addLog(lang === 'en'
+        ? 'The Bank doors are open! All players receive $1,500 and assemble at GO.'
+        : 'As portas do Banco estão abertas! Todos recebem $1.500 e se posicionam no Início.');
+      sfx('turn-notify', 0.5);
+      saveGame();
+      showGameView();
+    }
+
+    function resumeSavedGame() {
+      if (!game) return;
+      showGameView();
+    }
+
+    function showGameView() {
+      document.getElementById('view-setup').classList.add('hidden');
+      document.getElementById('view-game').classList.remove('hidden');
+      updateCoverArt();
+      populateSpaceSelects();
+      renderAll();
+    }
+
+    function saveGame() {
+      if (!game) return;
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(game)); } catch (_) {}
+    }
+
+    function loadSavedGame() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (_) { return null; }
+    }
+
+    function confirmReset() {
+      const msg = lang === 'en' ? 'Reset the current match and return to setup?' : 'Reiniciar a partida atual e voltar ao setup?';
+      if (game && !confirm(msg)) return;
+      localStorage.removeItem(SAVE_KEY);
+      game = null;
+      document.getElementById('view-game').classList.add('hidden');
+      document.getElementById('view-setup').classList.remove('hidden');
+      document.getElementById('btnResumeGame').classList.add('hidden');
+      updateCoverArt();
+    }
+
+    function addLog(text, kind = '') {
+      if (!game) return;
+      game.logs.unshift({
+        round: game.round,
+        text,
+        kind,
+        ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      if (game.logs.length > 80) game.logs.pop();
+    }
+
+    // Ownership & Economy Helpers
+    function ownsFullGroup(playerId, group) {
+      if (!group || group === 'railroad' || group === 'utility') return false;
+      const groupSpaces = SPACES.filter(s => s.group === group);
+      return groupSpaces.every(s => game.deeds[s.id].owner === playerId);
+    }
+
+    function countOwnedInGroup(playerId, group) {
+      return SPACES.filter(s => s.group === group && game.deeds[s.id].owner === playerId).length;
+    }
+
+    function groupHasBuildings(group) {
+      return SPACES.some(s => s.group === group && game.deeds[s.id].houses > 0);
+    }
+
+    function playerNetWorth(playerId) {
+      const p = game.players[playerId];
+      if (!p || p.bankrupt) return 0;
+      let total = p.cash;
+      SPACES.forEach(sp => {
+        if (!sp.price) return;
+        const d = game.deeds[sp.id];
+        if (d.owner === playerId) {
+          total += d.mortgaged ? Math.floor(sp.price / 2) : sp.price;
+          if (d.houses > 0) total += d.houses * sp.houseCost;
+        }
+      });
+      return total;
+    }
+
+    function calculateRent(spaceId, diceTotal) {
+      const sp = SPACES[spaceId];
+      const d = game.deeds[spaceId];
+      if (!sp || !d || d.owner === null || d.mortgaged) return 0;
+      if (sp.type === 'railroad') {
+        const cnt = countOwnedInGroup(d.owner, 'railroad');
+        return sp.rent[Math.max(0, cnt - 1)];
+      }
+      if (sp.type === 'utility') {
+        const cnt = countOwnedInGroup(d.owner, 'utility');
+        return (cnt >= 2 ? 10 : 4) * Math.max(2, diceTotal || game.lastRoll || 7);
+      }
+      if (sp.type === 'street') {
+        if (d.houses > 0) return sp.rent[d.houses];
+        const base = sp.rent[0];
+        return ownsFullGroup(d.owner, sp.group) ? base * 2 : base;
+      }
+      return 0;
+    }
+
+    // Strategic Valuation for AI
+    function evaluatePropertyValue(bot, spaceId) {
+      const sp = SPACES[spaceId];
+      if (!sp || !sp.price) return 0;
+      const pers = PERSONALITIES[bot.personality] || PERSONALITIES.speculator;
+      let score = sp.price * pers.auctionMult;
+
+      if (sp.type === 'railroad') {
+        const owned = countOwnedInGroup(bot.id, 'railroad');
+        score *= pers.rrMult * (1 + owned * 0.14);
+      } else if (sp.type === 'utility') {
+        const owned = countOwnedInGroup(bot.id, 'utility');
+        score *= pers.utilMult * (1 + owned * 0.12);
+      } else if (sp.group) {
+        const size = GROUP_SIZES[sp.group];
+        const botCount = countOwnedInGroup(bot.id, sp.group);
+        const oppMax = Math.max(0, ...game.players.filter(p => p.id !== bot.id && !p.bankrupt).map(p => countOwnedInGroup(p.id, sp.group)));
+        if (botCount === size - 1) score *= pers.monopolyMult;
+        else if (botCount > 0) score *= 1.18;
+        if (oppMax === size - 1) score *= 1.32; // block opponent monopoly!
+        // Orange & Red statistical sweet spot
+        if (sp.group === 'orange' || sp.group === 'red') score *= 1.1;
+      }
+      return Math.round(score);
+    }
+
+    function raiseFundsForBot(bot, targetAmount) {
+      // 1. Sell houses evenly at half price
+      let guard = 60;
+      while (bot.cash < targetAmount && guard-- > 0) {
+        const buildGroups = Object.keys(GROUP_SIZES).filter(g => g !== 'railroad' && g !== 'utility' && groupHasBuildings(g) && ownsFullGroup(bot.id, g));
+        if (!buildGroups.length) break;
+        const g = buildGroups[0];
+        const gSpaces = SPACES.filter(s => s.group === g && game.deeds[s.id].houses > 0);
+        gSpaces.sort((a, b) => game.deeds[b.id].houses - game.deeds[a.id].houses);
+        const target = gSpaces[0];
+        const d = game.deeds[target.id];
+        if (d.houses === 5) {
+          if (game.bankHouses >= 4) {
+            d.houses = 4;
+            game.bankHotels++;
+            game.bankHouses -= 4;
+            const refund = Math.floor(target.houseCost / 2);
+            bot.cash += refund;
+            addLog(`<strong>${bot.name}</strong> ${lang === 'en' ? 'downgraded hotel on' : 'vendeu hotel em'} ${spaceName(target.id)} (+$${refund}).`, 'money-gain');
+          } else {
+            // liquidate entire group hotel
+            d.houses = 0;
+            game.bankHotels++;
+            const refund = Math.floor((target.houseCost * 5) / 2);
+            bot.cash += refund;
+            addLog(`<strong>${bot.name}</strong> ${lang === 'en' ? 'liquidated hotel on' : 'liquidou hotel em'} ${spaceName(target.id)} (+$${refund}).`, 'money-gain');
+          }
+        } else {
+          d.houses--;
+          game.bankHouses++;
+          const refund = Math.floor(target.houseCost / 2);
+          bot.cash += refund;
+          addLog(`<strong>${bot.name}</strong> ${lang === 'en' ? 'sold 1 house on' : 'vendeu 1 casa em'} ${spaceName(target.id)} (+$${refund}).`, 'money-gain');
+        }
+      }
+      // 2. Mortgage unimproved properties (cheapest non-monopoly first)
+      if (bot.cash < targetAmount) {
+        const candidates = SPACES.filter(sp => {
+          if (!sp.price) return false;
+          const d = game.deeds[sp.id];
+          return d.owner === bot.id && !d.mortgaged && !groupHasBuildings(sp.group);
+        });
+        candidates.sort((a, b) => {
+          const am = ownsFullGroup(bot.id, a.group) ? 1 : 0;
+          const bm = ownsFullGroup(bot.id, b.group) ? 1 : 0;
+          return am - bm || a.price - b.price;
+        });
+        for (const sp of candidates) {
+          if (bot.cash >= targetAmount) break;
+          game.deeds[sp.id].mortgaged = true;
+          const mv = Math.floor(sp.price / 2);
+          bot.cash += mv;
+          addLog(`<strong>${bot.name}</strong> ${lang === 'en' ? 'mortgaged' : 'hipotecou'} ${spaceName(sp.id)} (+$${mv}).`, 'money-gain');
+        }
+      }
+    }
+
+    function chargePlayer(payer, amount, creditorId, reason) {
+      if (payer.bankrupt || amount <= 0) return true;
+      if (payer.isBot && payer.cash < amount) {
+        raiseFundsForBot(payer, amount);
+      }
+      if (payer.cash < amount) {
+        if (payer.isBot) {
+          declareBankruptcy(payer.id, creditorId);
+          return false;
+        }
+        // Human: allow negative temporarily so they can mortgage/sell/declare bankrupt
+        payer.cash -= amount;
+        if (creditorId !== null && creditorId !== undefined) {
+          game.players[creditorId].cash += amount;
+        }
+        showToast(lang === 'en' ? 'Low funds! Mortgage properties or declare bankruptcy.' : 'Saldo negativo! Hipoteque bens ou declare falência.');
+        return true;
+      }
+      payer.cash -= amount;
+      if (creditorId !== null && creditorId !== undefined) {
+        game.players[creditorId].cash += amount;
+      }
+      addLog(`<strong>${payer.name}</strong> ${lang === 'en' ? 'paid' : 'pagou'} $${amount} (${reason}).`, 'money-loss');
+      return true;
+    }
+
+    function declareBankruptcy(playerId, creditorId) {
+      const p = game.players[playerId];
+      if (!p || p.bankrupt) return;
+      p.bankrupt = true;
+      const cred = (creditorId !== null && creditorId !== undefined && !game.players[creditorId].bankrupt) ? game.players[creditorId] : null;
+      if (cred) {
+        cred.cash += Math.max(0, p.cash);
+        cred.goojf += p.goojf;
+      }
+      p.cash = 0;
+      p.goojf = 0;
+      SPACES.forEach(sp => {
+        if (!sp.price) return;
+        const d = game.deeds[sp.id];
+        if (d.owner === playerId) {
+          if (d.houses > 0) {
+            if (d.houses === 5) game.bankHotels++; else game.bankHouses += d.houses;
+            const half = Math.floor((d.houses * sp.houseCost) / 2);
+            if (cred) cred.cash += half;
+            d.houses = 0;
+          }
+          if (cred) {
+            d.owner = cred.id;
+            if (d.mortgaged) {
+              const fee = Math.round(sp.price * 0.05); // 10% of mortgage value
+              cred.cash = Math.max(0, cred.cash - fee);
+            }
+          } else {
+            d.owner = null;
+            d.mortgaged = false;
+          }
+        }
+      });
+      addLog(`<strong>${p.name}</strong> ${lang === 'en' ? 'declared BANKRUPTCY!' : 'declarou FALÊNCIA!'}${cred ? ` → ${cred.name}` : ' → Banco'}`, 'money-loss');
+      checkGameOver();
+    }
+
+    function checkGameOver() {
+      const alive = game.players.filter(p => !p.bankrupt);
+      if (alive.length <= 1) {
+        game.gameOver = true;
+        game.winnerId = alive.length === 1 ? alive[0].id : 0;
+        saveGame();
+        renderAll();
+        return true;
+      }
+      if (game.roundLimit > 0 && game.round > game.roundLimit) {
+        game.gameOver = true;
+        alive.sort((a, b) => playerNetWorth(b.id) - playerNetWorth(a.id));
+        game.winnerId = alive[0].id;
+        saveGame();
+        renderAll();
+        return true;
+      }
+      return false;
+    }
+
+    // Bot Post-Roll Optimization (Unmortgage + Even Building)
+    function botManageEstate(bot) {
+      if (bot.bankrupt) return;
+      const pers = PERSONALITIES[bot.personality] || PERSONALITIES.conservative;
+      // 1. Unmortgage if rich
+      const mort = SPACES.filter(sp => sp.price && game.deeds[sp.id].owner === bot.id && game.deeds[sp.id].mortgaged);
+      for (const sp of mort) {
+        const liftCost = Math.round((sp.price / 2) * 1.1);
+        if (bot.cash - liftCost >= pers.reserve + 100) {
+          bot.cash -= liftCost;
+          game.deeds[sp.id].mortgaged = false;
+          addLog(`<strong>${bot.name}</strong> ${lang === 'en' ? 'lifted mortgage on' : 'quitou hipoteca de'} ${spaceName(sp.id)} (-$${liftCost}).`, 'money-loss');
+        }
+      }
+      // 2. Build houses/hotels evenly
+      const colorGroups = Object.keys(GROUP_SIZES).filter(g => g !== 'railroad' && g !== 'utility');
+      let built = 0;
+      while (built < 8) {
+        const eligible = [];
+        for (const g of colorGroups) {
+          if (!ownsFullGroup(bot.id, g)) continue;
+          const gs = SPACES.filter(s => s.group === g);
+          if (gs.some(s => game.deeds[s.id].mortgaged)) continue;
+          const minH = Math.min(...gs.map(s => game.deeds[s.id].houses));
+          if (minH >= 5) continue;
+          const target = gs.find(s => game.deeds[s.id].houses === minH);
+          const cost = target.houseCost;
+          if (bot.cash - cost < pers.buildBuffer) continue;
+          if (minH === 4 && game.bankHotels <= 0) continue;
+          if (minH < 4 && game.bankHouses <= 0) continue;
+          eligible.push(target);
+        }
+        if (!eligible.length) break;
+        // Prefer orange/red/higher rent groups
+        eligible.sort((a, b) => b.houseCost - a.houseCost);
+        const sp = eligible[0];
+        const d = game.deeds[sp.id];
+        bot.cash -= sp.houseCost;
+        if (d.houses === 4) {
+          d.houses = 5;
+          game.bankHotels--;
+          game.bankHouses += 4;
+          addLog(`<strong>${bot.name}</strong> ${lang === 'en' ? 'built a HOTEL on' : 'ergueu um HOTEL em'} ${spaceName(sp.id)} (-$${sp.houseCost}).`, 'money-loss');
+        } else {
+          d.houses++;
+          game.bankHouses--;
+          addLog(`<strong>${bot.name}</strong> ${lang === 'en' ? 'built a house on' : 'construiu casa em'} ${spaceName(sp.id)} (-$${sp.houseCost}).`, 'money-loss');
+        }
+        sfx('token-place', 0.45);
+        built++;
+      }
+    }
+
+    // Bot-initiated trade check (propose to human when 1 card away from monopoly)
+    function maybeBotProposeTrade(bot) {
+      if (bot.bankrupt || incomingTrade) return;
+      const human = game.players[0];
+      if (!human || human.bankrupt) return;
+      if (Math.random() > 0.35) return; // keep pacing natural, not spammy
+
+      const colorGroups = Object.keys(GROUP_SIZES).filter(g => g !== 'railroad' && g !== 'utility');
+      for (const g of colorGroups) {
+        const size = GROUP_SIZES[g];
+        if (countOwnedInGroup(bot.id, g) !== size - 1) continue;
+        const missing = SPACES.find(s => s.group === g && game.deeds[s.id].owner === human.id && !groupHasBuildings(g));
+        if (!missing) continue;
+        const offerCash = Math.min(bot.cash - 120, Math.round(missing.price * 1.35));
+        if (offerCash < Math.round(missing.price * 0.85)) continue;
+        incomingTrade = {
+          botId: bot.id,
+          humanGivesPropId: missing.id,
+          botGivesCash: offerCash
+        };
+        const body = document.getElementById('incomingTradeBody');
+        body.innerHTML = lang === 'en'
+          ? `<strong>${bot.name}</strong> offers <strong>$${offerCash}</strong> in cash for your <strong>${spaceName(missing.id)}</strong>.`
+          : `<strong>${bot.name}</strong> oferece <strong>$${offerCash}</strong> à vista pela sua propriedade <strong>${spaceName(missing.id)}</strong>.`;
+        document.getElementById('incomingTradeModal').classList.remove('hidden');
+        sfx('turn-notify', 0.5);
+        return;
+      }
+    }
+
+    function respondIncomingTrade(accept) {
+      if (!incomingTrade) return;
+      const { botId, humanGivesPropId, botGivesCash } = incomingTrade;
+      const bot = game.players[botId];
+      const human = game.players[0];
+      document.getElementById('incomingTradeModal').classList.add('hidden');
+      if (accept && game.deeds[humanGivesPropId].owner === human.id && bot.cash >= botGivesCash) {
+        bot.cash -= botGivesCash;
+        human.cash += botGivesCash;
+        game.deeds[humanGivesPropId].owner = bot.id;
+        addLog(`<strong>${human.name}</strong> ${lang === 'en' ? 'sold' : 'vendeu'} ${spaceName(humanGivesPropId)} → <strong>${bot.name}</strong> ($${botGivesCash}).`, 'trade');
+        sfx('card-flip', 0.5);
+        botManageEstate(bot);
+      } else {
+        addLog(`<strong>${human.name}</strong> ${lang === 'en' ? 'declined offer from' : 'recusou a oferta de'} <strong>${bot.name}</strong>.`, 'trade');
+      }
+      incomingTrade = null;
+      saveGame();
+      renderAll();
+    }
+
+    // Bot Turn Execution
+    async function runBotRoll() {
+      const bot = game.players[game.turnIdx];
+      if (!bot || !bot.isBot || game.gameOver) return;
+      const btnRoll = document.getElementById('btnBotRoll');
+      btnRoll.disabled = true;
+
+      // Jail logic
+      if (bot.inJail) {
+        if (bot.goojf > 0) {
+          bot.goojf--;
+          bot.inJail = false;
+          bot.jailTurns = 0;
+          addLog(`<strong>${bot.name}</strong> ${lang === 'en' ? 'used Get Out of Jail Free!' : 'usou a carta Sair Livre da Prisão!'}`);
+        } else if (bot.jailTurns >= 2 && bot.cash >= 50) {
+          chargePlayer(bot, 50, null, lang === 'en' ? 'Jail fine' : 'Fiança da prisão');
+          bot.inJail = false;
+          bot.jailTurns = 0;
+        }
+      }
+
+      const roll = await rollTwoDice();
+      game.lastRoll = roll.total;
+
+      if (bot.inJail) {
+        if (roll.doubles) {
+          bot.inJail = false;
+          bot.jailTurns = 0;
+          addLog(`<strong>${bot.name}</strong> ${lang === 'en' ? 'rolled doubles to escape Jail!' : 'tirou dupla e saiu da prisão!'}`);
+          movePlayerBy(bot, roll.total, false);
+          finishBotPostMove(bot, false);
+        } else {
+          bot.jailTurns++;
+          if (bot.jailTurns >= 3) {
+            chargePlayer(bot, 50, null, lang === 'en' ? 'Jail fine (3rd turn)' : 'Fiança (3ª tentativa)');
+            bot.inJail = false;
+            bot.jailTurns = 0;
+            movePlayerBy(bot, roll.total, false);
+            finishBotPostMove(bot, false);
+          } else {
+            addLog(`<strong>${bot.name}</strong> ${lang === 'en' ? `remains in Jail (${roll.d1}+${roll.d2}).` : `continua na prisão (${roll.d1}+${roll.d2}).`}`);
+            finishBotPostMove(bot, false);
+          }
+        }
+        return;
+      }
+
+      if (roll.doubles) {
+        game.doublesCount++;
+        if (game.doublesCount >= 3) {
+          sendToJail(bot);
+          addLog(`<strong>${bot.name}</strong> ${lang === 'en' ? 'rolled 3 doubles in a row — GO TO JAIL!' : 'tirou 3 duplas seguidas — VÁ PARA A PRISÃO!'}`, 'money-loss');
+          finishBotPostMove(bot, false);
+          return;
+        }
+      } else {
+        game.doublesCount = 0;
+      }
+
+      movePlayerBy(bot, roll.total, true);
+      const pauseForModal = await resolveSpaceForBot(bot);
+      if (!pauseForModal) {
+        finishBotPostMove(bot, roll.doubles && !bot.inJail && !bot.bankrupt);
+      } else {
+        game.needsExtraRoll = roll.doubles && !bot.inJail && !bot.bankrupt;
+      }
+    }
+
+    function movePlayerBy(p, steps, collectGo) {
+      const prev = p.pos;
+      const next = (prev + steps + 40) % 40;
+      if (collectGo && steps > 0 && prev + steps >= 40) {
+        p.cash += 200;
+        addLog(`<strong>${p.name}</strong> ${lang === 'en' ? 'passed GO and collected $200.' : 'passou pelo Início e recebeu $200.'}`, 'money-gain');
+      }
+      p.pos = next;
+      sfx('token-place', 0.45);
+    }
+
+    function sendToJail(p) {
+      p.pos = 10;
+      p.inJail = true;
+      p.jailTurns = 0;
+    }
+
+    async function resolveSpaceForBot(bot) {
+      const sp = SPACES[bot.pos];
+      addLog(`<strong>${bot.name}</strong> ${lang === 'en' ? 'landed on' : 'caiu em'} <strong>${spaceName(sp.id)}</strong>.`);
+
+      if (sp.type === 'go' || sp.type === 'parking' || sp.type === 'jail') return false;
+      if (sp.type === 'gotojail') {
+        sendToJail(bot);
+        addLog(`<strong>${bot.name}</strong> ${lang === 'en' ? 'was sent straight to Jail!' : 'foi enviado direto para a Prisão!'}`, 'money-loss');
+        return false;
+      }
+      if (sp.type === 'tax') {
+        if (sp.id === 4) {
+          // Income tax: $200 or 10%
+          const tenPct = Math.round(playerNetWorth(bot.id) * 0.1);
+          const pay = Math.min(200, tenPct);
+          chargePlayer(bot, pay, null, spaceName(sp.id));
+        } else {
+          chargePlayer(bot, sp.amount, null, spaceName(sp.id));
+        }
+        return false;
+      }
+      if (sp.type === 'chance' || sp.type === 'chest') {
+        openCardPicker(bot, sp.type);
+        return true; // pause turn until user selects physical card
+      }
+      if (sp.price) {
+        const d = game.deeds[sp.id];
+        if (d.owner === null) {
+          const pers = PERSONALITIES[bot.personality] || PERSONALITIES.speculator;
+          const val = evaluatePropertyValue(bot, sp.id);
+          const willBuy = bot.cash >= sp.price && (bot.cash - sp.price >= pers.reserve || val >= sp.price * 1.25);
+          if (willBuy) {
+            bot.cash -= sp.price;
+            d.owner = bot.id;
+            addLog(`<strong>${bot.name}</strong> ${lang === 'en' ? 'bought' : 'comprou'} <strong>${spaceName(sp.id)}</strong> ($${sp.price}).`, 'money-loss');
+            sfx('card-flip', 0.5);
+          } else {
+            addLog(`<strong>${bot.name}</strong> ${lang === 'en' ? 'declined' : 'recusou'} ${spaceName(sp.id)} — ${lang === 'en' ? 'sending to AUCTION!' : 'enviado para LEILÃO!'}`);
+            openAuctionModal(sp.id, true);
+            return true;
+          }
+        } else if (d.owner !== bot.id && !d.mortgaged) {
+          const rent = calculateRent(sp.id, game.lastRoll);
+          const owner = game.players[d.owner];
+          chargePlayer(bot, rent, owner.id, `${lang === 'en' ? 'Rent' : 'Aluguel'} • ${spaceName(sp.id)} → ${owner.name}`);
+        }
+      }
+      return false;
+    }
+
+    function finishBotPostMove(bot, extraRoll) {
+      botManageEstate(bot);
+      game.botRolled = !extraRoll;
+      game.needsExtraRoll = extraRoll;
+      if (extraRoll) {
+        document.getElementById('botTurnSummary').textContent = S().doubles_again;
+      } else {
+        document.getElementById('botTurnSummary').textContent = lang === 'en'
+          ? `${bot.name} completed actions. Click End Turn to continue.`
+          : `${bot.name} concluiu as ações. Clique em Finalizar Turno.`;
+        maybeBotProposeTrade(bot);
+      }
+      document.getElementById('btnBotRoll').disabled = !extraRoll;
+      document.getElementById('btnBotEndTurn').classList.toggle('hidden', extraRoll);
+      saveGame();
+      renderAll();
+    }
+
+    // Physical Card Picker (Chance / Community Chest)
+    function openCardPicker(bot, deckType) {
+      pendingCardCtx = { botId: bot.id, deckType };
+      document.getElementById('cardModalTitle').textContent = deckType === 'chance'
+        ? (lang === 'en' ? 'Chance — Physical Deck' : 'Sorte / Chance — Baralho Físico')
+        : (lang === 'en' ? 'Community Chest — Physical Deck' : 'Cofre / Revés — Baralho Físico');
+      document.getElementById('cardModalDesc').textContent = lang === 'en'
+        ? `Draw a card for ${bot.name} and tap the matching effect:`
+        : `Compre uma carta para ${bot.name} na mesa e selecione o efeito:`;
+
+      const quick = [
+        { lbl: '+$200', fn: () => applyCardEffect('cash', 200) },
+        { lbl: '+$150', fn: () => applyCardEffect('cash', 150) },
+        { lbl: '+$100', fn: () => applyCardEffect('cash', 100) },
+        { lbl: '+$50', fn: () => applyCardEffect('cash', 50) },
+        { lbl: '+$25', fn: () => applyCardEffect('cash', 25) },
+        { lbl: '-$15', fn: () => applyCardEffect('cash', -15) },
+        { lbl: '-$50', fn: () => applyCardEffect('cash', -50) },
+        { lbl: '-$100', fn: () => applyCardEffect('cash', -100) },
+        { lbl: '-$150', fn: () => applyCardEffect('cash', -150) },
+        { lbl: lang === 'en' ? 'Advance to GO (+$200)' : 'Ir ao Início (+$200)', fn: () => applyCardEffect('goto', 0) },
+        { lbl: lang === 'en' ? 'Go To Jail' : 'Vá para a Prisão', fn: () => applyCardEffect('jail') },
+        { lbl: lang === 'en' ? 'Get Out of Jail Free' : 'Sair Livre da Prisão', fn: () => applyCardEffect('goojf') },
+        { lbl: lang === 'en' ? 'Go Back 3 Spaces' : 'Voltar 3 Casas', fn: () => applyCardEffect('back3') },
+        { lbl: lang === 'en' ? 'Repairs $25/$100' : 'Reparos $25/$100', fn: () => applyCardEffect('repairs', [25, 100]) },
+        { lbl: lang === 'en' ? 'Repairs $40/$115' : 'Reparos $40/$115', fn: () => applyCardEffect('repairs', [40, 115]) },
+        { lbl: lang === 'en' ? 'Collect $50 from each' : 'Receber $50 de cada', fn: () => applyCardEffect('all_pay_bot', 50) },
+        { lbl: lang === 'en' ? 'Collect $10 from each' : 'Receber $10 de cada', fn: () => applyCardEffect('all_pay_bot', 10) },
+        { lbl: lang === 'en' ? 'Pay $50 to each' : 'Pagar $50 a cada', fn: () => applyCardEffect('bot_pay_all', 50) }
+      ];
+      const grid = document.getElementById('cardQuickGrid');
+      grid.innerHTML = '';
+      quick.forEach(item => {
+        const b = document.createElement('button');
+        b.className = 'btn btn-ghost btn-sm';
+        b.textContent = item.lbl;
+        b.onclick = item.fn;
+        grid.appendChild(b);
+      });
+      document.getElementById('cardModal').classList.remove('hidden');
+      sfx('card-draw', 0.55);
+    }
+
+    async function applyCardEffect(kind, val) {
+      if (!pendingCardCtx) return;
+      const bot = game.players[pendingCardCtx.botId];
+      document.getElementById('cardModal').classList.add('hidden');
+      pendingCardCtx = null;
+
+      let waitMore = false;
+      if (kind === 'cash') {
+        if (val >= 0) {
+          bot.cash += val;
+          addLog(`<strong>${bot.name}</strong> ${lang === 'en' ? 'received' : 'recebeu'} $${val} (${lang === 'en' ? 'Card' : 'Carta'}).`, 'money-gain');
+        } else {
+          chargePlayer(bot, Math.abs(val), null, lang === 'en' ? 'Card penalty' : 'Carta de revés');
+        }
+      } else if (kind === 'goto') {
+        const target = Number(val);
+        if (target <= bot.pos && target !== bot.pos) {
+          bot.cash += 200;
+          addLog(`<strong>${bot.name}</strong> ${lang === 'en' ? 'passed GO (+$200).' : 'passou pelo Início (+$200).'}`, 'money-gain');
+        }
+        bot.pos = target;
+        waitMore = await resolveSpaceForBot(bot);
+      } else if (kind === 'jail') {
+        sendToJail(bot);
+        game.needsExtraRoll = false;
+        addLog(`<strong>${bot.name}</strong> ${lang === 'en' ? 'sent to Jail by card!' : 'preso por carta!'}`, 'money-loss');
+      } else if (kind === 'goojf') {
+        bot.goojf++;
+        addLog(`<strong>${bot.name}</strong> ${lang === 'en' ? 'kept Get Out of Jail Free.' : 'guardou a carta Sair Livre da Prisão.'}`);
+      } else if (kind === 'back3') {
+        bot.pos = (bot.pos - 3 + 40) % 40;
+        waitMore = await resolveSpaceForBot(bot);
+      } else if (kind === 'repairs') {
+        let total = 0;
+        SPACES.forEach(sp => {
+          if (!sp.price) return;
+          const d = game.deeds[sp.id];
+          if (d.owner === bot.id && d.houses > 0) {
+            total += d.houses === 5 ? val[1] : d.houses * val[0];
+          }
+        });
+        chargePlayer(bot, total, null, lang === 'en' ? 'Property repairs' : 'Reparos de propriedades');
+      } else if (kind === 'all_pay_bot') {
+        game.players.filter(p => p.id !== bot.id && !p.bankrupt).forEach(other => {
+          chargePlayer(other, val, bot.id, lang === 'en' ? 'Card payment' : 'Carta de cobrança');
+        });
+      } else if (kind === 'bot_pay_all') {
+        game.players.filter(p => p.id !== bot.id && !p.bankrupt).forEach(other => {
+          chargePlayer(bot, val, other.id, lang === 'en' ? 'Card dividend' : 'Carta de pagamento');
+        });
+      }
+
+      if (!waitMore) {
+        finishBotPostMove(bot, game.needsExtraRoll && !bot.inJail && !bot.bankrupt);
+      }
+    }
+
+    function applyCardMoveSelected() {
+      applyCardEffect('goto', Number(document.getElementById('selCardSpace').value));
+    }
+    function applyCardCustomCash() {
+      const v = parseInt(document.getElementById('inputCardCash').value, 10) || 0;
+      applyCardEffect('cash', v);
+    }
+
+    // Auctions (Official Rules)
+    function openAuctionPicker() {
+      const sel = document.getElementById('selAuctionPick');
+      sel.innerHTML = '';
+      SPACES.filter(s => s.price && game.deeds[s.id].owner === null).forEach(sp => {
+        const opt = document.createElement('option');
+        opt.value = sp.id;
+        opt.textContent = `${spaceName(sp.id)} ($${sp.price})`;
+        sel.appendChild(opt);
+      });
+      if (!sel.options.length) {
+        showToast(lang === 'en' ? 'All properties are owned.' : 'Todas as propriedades já têm dono.');
+        return;
+      }
+      document.getElementById('auctionPickModal').classList.remove('hidden');
+    }
+
+    function startPickedAuction() {
+      const id = Number(document.getElementById('selAuctionPick').value);
+      closeModal('auctionPickModal');
+      openAuctionModal(id, false);
+    }
+
+    function openAuctionModal(spaceId, resumeBotTurn) {
+      const botsMax = {};
+      game.players.filter(p => p.isBot && !p.bankrupt).forEach(b => {
+        botsMax[b.id] = Math.min(b.cash, evaluatePropertyValue(b, spaceId));
+      });
+      activeAuction = {
+        spaceId,
+        bid: 0,
+        leaderId: null,
+        humanPassed: game.players[0].bankrupt,
+        botsMax,
+        resumeBotTurn
+      };
+      document.getElementById('auctionDeedBox').innerHTML = renderDeedHTML(spaceId);
+      document.getElementById('auctionControls').classList.remove('hidden');
+      document.getElementById('auctionFinishRow').classList.add('hidden');
+      document.getElementById('auctionModal').classList.remove('hidden');
+      updateAuctionUI();
+      if (activeAuction.humanPassed) stepAuctionBots();
+    }
+
+    function updateAuctionUI() {
+      document.getElementById('auctionBidVal').textContent = `$${activeAuction.bid}`;
+      document.getElementById('auctionLeader').textContent = activeAuction.leaderId !== null ? game.players[activeAuction.leaderId].name : '—';
+    }
+
+    function humanAuctionBid(inc) {
+      if (!activeAuction) return;
+      const nextBid = activeAuction.bid === 0 ? Math.max(10, inc) : activeAuction.bid + inc;
+      const human = game.players[0];
+      if (human.cash < nextBid) {
+        showToast(lang === 'en' ? 'Not enough cash for this bid.' : 'Dinheiro insuficiente para esse lance.');
+        return;
+      }
+      activeAuction.bid = nextBid;
+      activeAuction.leaderId = human.id;
+      sfx('ui-click', 0.45);
+      stepAuctionBots();
+    }
+
+    function humanAuctionPass() {
+      if (!activeAuction) return;
+      activeAuction.humanPassed = true;
+      stepAuctionBots();
+    }
+
+    function stepAuctionBots() {
+      const a = activeAuction;
+      let someoneBid = false;
+      const activeBots = game.players.filter(p => p.isBot && !p.bankrupt && p.id !== a.leaderId);
+      for (const b of activeBots) {
+        const nextBid = a.bid === 0 ? 10 : a.bid + 10;
+        if (nextBid <= a.botsMax[b.id] && nextBid <= b.cash) {
+          a.bid = nextBid;
+          a.leaderId = b.id;
+          someoneBid = true;
+          document.getElementById('auctionStatus').textContent = lang === 'en'
+            ? `${b.name} bids $${nextBid}!`
+            : `${b.name} cobre com $${nextBid}!`;
+          break;
+        }
+      }
+      updateAuctionUI();
+
+      if (a.humanPassed) {
+        if (someoneBid) {
+          setTimeout(stepAuctionBots, 320);
+        } else {
+          finalizeAuction();
+        }
+      } else if (!someoneBid && a.leaderId === 0) {
+        document.getElementById('auctionStatus').textContent = lang === 'en'
+          ? 'No bot will top your bid. Click Pass/Continue to win!'
+          : 'Nenhum bot cobriu seu lance. Você vence!';
+        finalizeAuction();
+      }
+    }
+
+    function finalizeAuction() {
+      const a = activeAuction;
+      document.getElementById('auctionControls').classList.add('hidden');
+      document.getElementById('auctionFinishRow').classList.remove('hidden');
+      if (a.leaderId !== null) {
+        const winner = game.players[a.leaderId];
+        winner.cash -= a.bid;
+        game.deeds[a.spaceId].owner = winner.id;
+        addLog(`<strong>${winner.name}</strong> ${lang === 'en' ? 'won auction for' : 'arrematou'} <strong>${spaceName(a.spaceId)}</strong> ($${a.bid}).`, 'trade');
+        document.getElementById('auctionStatus').textContent = lang === 'en'
+          ? `Sold to ${winner.name} for $${a.bid}!`
+          : `Vendido para ${winner.name} por $${a.bid}!`;
+      } else {
+        document.getElementById('auctionStatus').textContent = lang === 'en' ? 'No bids placed.' : 'Sem lances.';
+      }
+      sfx('card-flip', 0.5);
+    }
+
+    function closeAuctionModal() {
+      const resumeBot = activeAuction && activeAuction.resumeBotTurn;
+      document.getElementById('auctionModal').classList.add('hidden');
+      activeAuction = null;
+      if (resumeBot) {
+        const bot = game.players[game.turnIdx];
+        finishBotPostMove(bot, game.needsExtraRoll && !bot.inJail && !bot.bankrupt);
+      } else {
+        saveGame();
+        renderAll();
+      }
+    }
+
+    // Human Controls
+    async function rollHumanDiceInApp() {
+      await rollTwoDice();
+    }
+
+    function moveHumanToSelected() {
+      const human = game.players[0];
+      const next = Number(document.getElementById('selHumanPos').value);
+      if (next < human.pos && next !== 10) {
+        human.cash += 200;
+        addLog(`<strong>${human.name}</strong> ${lang === 'en' ? 'passed GO (+$200).' : 'passou pelo Início (+$200).'}`, 'money-gain');
+      }
+      human.pos = next;
+      sfx('token-place', 0.45);
+      saveGame();
+      renderAll();
+    }
+
+    function humanBuyCurrent(spaceId) {
+      const human = game.players[0];
+      const sp = SPACES[spaceId];
+      if (!sp || !sp.price || game.deeds[spaceId].owner !== null) return;
+      if (human.cash < sp.price) {
+        showToast(lang === 'en' ? 'Not enough cash!' : 'Dinheiro insuficiente!');
+        return;
+      }
+      human.cash -= sp.price;
+      game.deeds[spaceId].owner = human.id;
+      addLog(`<strong>${human.name}</strong> ${lang === 'en' ? 'bought' : 'comprou'} <strong>${spaceName(spaceId)}</strong> ($${sp.price}).`, 'money-loss');
+      sfx('card-flip', 0.5);
+      saveGame();
+      renderAll();
+    }
+
+    function humanPayRent(spaceId) {
+      const human = game.players[0];
+      const d = game.deeds[spaceId];
+      const rent = calculateRent(spaceId, game.lastRoll || 7);
+      chargePlayer(human, rent, d.owner, `${lang === 'en' ? 'Rent' : 'Aluguel'} • ${spaceName(spaceId)}`);
+      saveGame();
+      renderAll();
+    }
+
+    function adjustHumanCash(delta, label) {
+      const human = game.players[0];
+      human.cash += delta;
+      addLog(`<strong>${human.name}</strong> ${delta >= 0 ? '+' : '-'}$${Math.abs(delta)} (${label}).`, delta >= 0 ? 'money-gain' : 'money-loss');
+      sfx('ui-click', 0.4);
+      saveGame();
+      renderAll();
+    }
+
+    function promptHumanCash(sign) {
+      const txt = prompt(lang === 'en' ? 'Enter amount ($):' : 'Digite o valor ($):', '100');
+      const v = Math.abs(parseInt(txt, 10) || 0);
+      if (v > 0) adjustHumanCash(sign * v, lang === 'en' ? 'Manual' : 'Manual');
+    }
+
+    function confirmHumanBankrupt() {
+      if (!confirm(lang === 'en' ? 'Declare bankruptcy and end your game?' : 'Declarar falência?')) return;
+      declareBankruptcy(0, null);
+    }
+
+    // Trade Desk (Player -> Bot)
+    function openTradeModal() {
+      const sel = document.getElementById('selTradePartner');
+      sel.innerHTML = '';
+      game.players.filter(p => p.isBot && !p.bankrupt).forEach(b => {
+        const opt = document.createElement('option');
+        opt.value = b.id;
+        opt.textContent = `${b.name} ($${b.cash})`;
+        sel.appendChild(opt);
+      });
+      if (!sel.options.length) return;
+      document.getElementById('tradeGiveCash').value = 0;
+      document.getElementById('tradeGetCash').value = 0;
+      document.getElementById('tradeGiveJail').checked = false;
+      document.getElementById('tradeGetJail').checked = false;
+      renderTradeLists();
+      document.getElementById('tradeModal').classList.remove('hidden');
+    }
+
+    function renderTradeLists() {
+      const botId = Number(document.getElementById('selTradePartner').value);
+      const fill = (containerId, ownerId) => {
+        const el = document.getElementById(containerId);
+        el.innerHTML = '';
+        SPACES.filter(sp => sp.price && game.deeds[sp.id].owner === ownerId && !groupHasBuildings(sp.group)).forEach(sp => {
+          const row = document.createElement('label');
+          row.className = 'trade-prop-item';
+          row.innerHTML = `<input type="checkbox" value="${sp.id}" onchange="previewTradeVerdict()">
+            <span class="color-swatch" style="background:${GROUP_COLORS[sp.group]}"></span>
+            <span>${spaceName(sp.id)} ($${sp.price})</span>`;
+          el.appendChild(row);
+        });
+      };
+      fill('tradeGiveProps', 0);
+      fill('tradeGetProps', botId);
+      previewTradeVerdict();
+    }
+
+    function getTradeValues() {
+      const botId = Number(document.getElementById('selTradePartner').value);
+      const bot = game.players[botId];
+      const giveCash = Math.max(0, parseInt(document.getElementById('tradeGiveCash').value, 10) || 0);
+      const getCash = Math.max(0, parseInt(document.getElementById('tradeGetCash').value, 10) || 0);
+      const giveJail = document.getElementById('tradeGiveJail').checked && game.players[0].goojf > 0;
+      const getJail = document.getElementById('tradeGetJail').checked && bot.goojf > 0;
+      const giveProps = [...document.querySelectorAll('#tradeGiveProps input:checked')].map(i => Number(i.value));
+      const getProps = [...document.querySelectorAll('#tradeGetProps input:checked')].map(i => Number(i.value));
+
+      let botReceives = giveCash + (giveJail ? 50 : 0);
+      giveProps.forEach(id => { botReceives += evaluatePropertyValue(bot, id); });
+      let botGives = getCash + (getJail ? 50 : 0);
+      getProps.forEach(id => { botGives += evaluatePropertyValue(bot, id); });
+
+      const pers = PERSONALITIES[bot.personality] || PERSONALITIES.speculator;
+      const ok = bot && bot.cash >= getCash && game.players[0].cash >= giveCash &&
+        (botReceives > 0 || botGives > 0) &&
+        botReceives >= botGives * pers.tradeAcceptMargin;
+      return { bot, giveCash, getCash, giveJail, getJail, giveProps, getProps, botReceives, botGives, ok };
+    }
+
+    function previewTradeVerdict() {
+      const t = getTradeValues();
+      const box = document.getElementById('tradeVerdict');
+      box.className = 'verdict-box ' + (t.ok ? 'accept' : 'reject');
+      box.textContent = t.ok
+        ? (lang === 'en' ? `${t.bot.name}: "Sounds like a fair deal. I accept!"` : `${t.bot.name}: "Negócio justo. Eu aceito!"`)
+        : (lang === 'en' ? `${t.bot.name}: "Not quite enough value for me."` : `${t.bot.name}: "Essa oferta ainda não compensa para mim."`);
+      document.getElementById('btnSendTrade').disabled = !t.ok;
+    }
+
+    function executeHumanTrade() {
+      const t = getTradeValues();
+      if (!t.ok) return;
+      const human = game.players[0];
+      human.cash += t.getCash - t.giveCash;
+      t.bot.cash += t.giveCash - t.getCash;
+      if (t.giveJail) { human.goojf--; t.bot.goojf++; }
+      if (t.getJail) { t.bot.goojf--; human.goojf++; }
+      t.giveProps.forEach(id => game.deeds[id].owner = t.bot.id);
+      t.getProps.forEach(id => game.deeds[id].owner = human.id);
+      addLog(`<strong>${human.name}</strong> ⇄ <strong>${t.bot.name}</strong>: ${lang === 'en' ? 'trade executed!' : 'troca concluída!'}`, 'trade');
+      sfx('card-flip', 0.55);
+      botManageEstate(t.bot);
+      closeModal('tradeModal');
+      saveGame();
+      renderAll();
+    }
+
+    // Portfolio (Properties, Build Houses, Mortgage)
+    function openPortfolioModal(playerId) {
+      const p = game.players[playerId];
+      document.getElementById('portfolioTitle').textContent = `${p.name} — $${p.cash}`;
+      const body = document.getElementById('portfolioBody');
+      body.innerHTML = '';
+      const owned = SPACES.filter(sp => sp.price && game.deeds[sp.id].owner === playerId);
+      if (!owned.length) {
+        body.innerHTML = `<p style="color:var(--text-dim); font-size:0.88rem;">${lang === 'en' ? 'No properties owned yet.' : 'Nenhuma propriedade ainda.'}</p>`;
+      }
+      owned.forEach(sp => {
+        const d = game.deeds[sp.id];
+        const canEdit = playerId === 0;
+        const full = ownsFullGroup(playerId, sp.group);
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:8px; background:rgba(0,0,0,0.3); border:1px solid rgba(217,164,65,0.2);';
+        const hTxt = d.houses === 5 ? '🏨' : (d.houses > 0 ? '🏠'.repeat(d.houses) : '');
+        row.innerHTML = `
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="color-swatch" style="background:${GROUP_COLORS[sp.group]}"></span>
+            <div>
+              <strong>${spaceName(sp.id)}</strong> ${hTxt} ${d.mortgaged ? '<small style="color:#ffb3ba;">[HIP]</small>' : ''}
+              <div style="font-size:0.74rem; color:var(--text-dim);">$${sp.price}${sp.houseCost ? ` • Casa $${sp.houseCost}` : ''}</div>
+            </div>
+          </div>
+          ${canEdit ? `<div style="display:flex; gap:5px;">
+            ${sp.type === 'street' && full && !d.mortgaged && d.houses < 5 ? `<button class="btn btn-emerald btn-sm" onclick="humanBuildHouse(${sp.id})">${S().build_btn}</button>` : ''}
+            ${d.houses > 0 ? `<button class="btn btn-ghost btn-sm" onclick="humanSellHouse(${sp.id})">${S().sell_h_btn}</button>` : ''}
+            ${!d.mortgaged && !groupHasBuildings(sp.group) ? `<button class="btn btn-danger btn-sm" onclick="humanToggleMortgage(${sp.id})">${S().mortgage_btn}</button>` : ''}
+            ${d.mortgaged ? `<button class="btn btn-primary btn-sm" onclick="humanToggleMortgage(${sp.id})">${S().unmortgage_btn}</button>` : ''}
+          </div>` : ''}
+        `;
+        body.appendChild(row);
+      });
+      document.getElementById('portfolioModal').classList.remove('hidden');
+    }
+
+    function humanBuildHouse(spaceId) {
+      const human = game.players[0];
+      const sp = SPACES[spaceId];
+      const d = game.deeds[spaceId];
+      const gs = SPACES.filter(s => s.group === sp.group);
+      const minH = Math.min(...gs.map(s => game.deeds[s.id].houses));
+      if (d.houses > minH) {
+        showToast(lang === 'en' ? 'You must build evenly!' : 'Construção deve ser uniforme no grupo!');
+        return;
+      }
+      if (human.cash < sp.houseCost) return showToast(lang === 'en' ? 'Not enough cash!' : 'Dinheiro insuficiente!');
+      if (d.houses === 4) {
+        if (game.bankHotels <= 0) return showToast(lang === 'en' ? 'No hotels left in Bank!' : 'Sem hotéis no Banco!');
+        d.houses = 5; game.bankHotels--; game.bankHouses += 4;
+      } else {
+        if (game.bankHouses <= 0) return showToast(lang === 'en' ? 'No houses left in Bank!' : 'Sem casas no Banco!');
+        d.houses++; game.bankHouses--;
+      }
+      human.cash -= sp.houseCost;
+      sfx('token-place', 0.45);
+      saveGame(); renderAll(); openPortfolioModal(0);
+    }
+
+    function humanSellHouse(spaceId) {
+      const human = game.players[0];
+      const sp = SPACES[spaceId];
+      const d = game.deeds[spaceId];
+      if (d.houses <= 0) return;
+      if (d.houses === 5) {
+        if (game.bankHouses >= 4) { d.houses = 4; game.bankHotels++; game.bankHouses -= 4; }
+        else { d.houses = 0; game.bankHotels++; human.cash += Math.floor(sp.houseCost * 2); }
+      } else {
+        d.houses--; game.bankHouses++;
+      }
+      human.cash += Math.floor(sp.houseCost / 2);
+      saveGame(); renderAll(); openPortfolioModal(0);
+    }
+
+    function humanToggleMortgage(spaceId) {
+      const human = game.players[0];
+      const sp = SPACES[spaceId];
+      const d = game.deeds[spaceId];
+      if (!d.mortgaged) {
+        d.mortgaged = true;
+        human.cash += Math.floor(sp.price / 2);
+      } else {
+        const lift = Math.round((sp.price / 2) * 1.1);
+        if (human.cash < lift) return showToast(lang === 'en' ? 'Not enough cash!' : 'Dinheiro insuficiente!');
+        d.mortgaged = false;
+        human.cash -= lift;
+      }
+      saveGame(); renderAll(); openPortfolioModal(0);
+    }
+
+    // Turn Advancement
+    function endCurrentTurn() {
+      if (game.gameOver) return;
+      let next = game.turnIdx;
+      for (let i = 0; i < game.players.length; i++) {
+        next = (next + 1) % game.players.length;
+        if (next === 0) game.round++;
+        if (!game.players[next].bankrupt) break;
+      }
+      game.turnIdx = next;
+      game.doublesCount = 0;
+      game.botRolled = false;
+      game.needsExtraRoll = false;
+      if (!checkGameOver()) {
+        sfx('turn-notify', 0.4);
+        saveGame();
+        renderAll();
+      }
+    }
+
+    // Rendering
+    function populateSpaceSelects() {
+      const fill = (id) => {
+        const sel = document.getElementById(id);
+        sel.innerHTML = '';
+        SPACES.forEach(sp => {
+          const opt = document.createElement('option');
+          opt.value = sp.id;
+          opt.textContent = `${sp.id}. ${spaceName(sp.id)}`;
+          sel.appendChild(opt);
+        });
+      };
+      fill('selHumanPos');
+      fill('selCardSpace');
+    }
+
+    function boardCoord(id) {
+      if (id <= 10) return { row: 11, col: 11 - id };
+      if (id <= 20) return { row: 11 - (id - 10), col: 1 };
+      if (id <= 30) return { row: 1, col: 1 + (id - 20) };
+      return { row: 1 + (id - 30), col: 11 };
+    }
+
+    function renderBoard() {
+      const grid = document.getElementById('boardGrid');
+      grid.innerHTML = '';
+
+      const center = document.createElement('div');
+      center.className = 'b-center';
+      center.innerHTML = `
+        <div class="b-center-brand">${lang === 'pt' && game.edition === 'banco' ? 'BANCO IMOBILIÁRIO' : 'MONOPOLY'}</div>
+        <div class="b-center-info">${S().round_word} ${game.round}${game.roundLimit > 0 ? ' / ' + game.roundLimit : ''}</div>
+        <div class="bank-supply">🏠 ${game.bankHouses} &nbsp;|&nbsp; 🏨 ${game.bankHotels}</div>
+      `;
+      grid.appendChild(center);
+
+      SPACES.forEach(sp => {
+        const { row, col } = boardCoord(sp.id);
+        const cell = document.createElement('div');
+        const isCorner = sp.id % 10 === 0;
+        cell.className = 'b-cell' + (isCorner ? ' corner' : '');
+        cell.style.gridRow = row;
+        cell.style.gridColumn = col;
+        cell.title = spaceName(sp.id);
+        cell.onclick = () => showDeedPreview(sp.id);
+
+        if (sp.group) {
+          const bar = document.createElement('div');
+          bar.className = 'b-bar';
+          bar.style.background = GROUP_COLORS[sp.group];
+          cell.appendChild(bar);
+          const d = game.deeds[sp.id];
+          if (d.owner !== null) {
+            const ov = document.createElement('div');
+            ov.className = 'b-owner';
+            ov.style.borderColor = game.players[d.owner].color;
+            cell.appendChild(ov);
+          }
+        }
+        if (isCorner) {
+          const lbl = sp.id === 0 ? 'GO' : sp.id === 10 ? 'JAIL' : sp.id === 20 ? 'FREE' : '→JAIL';
+          cell.appendChild(document.createTextNode(lbl));
+        }
+        const toks = game.players.filter(p => !p.bankrupt && p.pos === sp.id);
+        if (toks.length) {
+          const tw = document.createElement('div');
+          tw.className = 'b-tokens';
+          toks.forEach(t => {
+            const dot = document.createElement('span');
+            dot.className = 'b-tok';
+            dot.style.background = t.color;
+            tw.appendChild(dot);
+          });
+          cell.appendChild(tw);
+        }
+        grid.appendChild(cell);
+      });
+    }
+
+    function renderDeedHTML(spaceId) {
+      const sp = SPACES[spaceId];
+      if (!sp) return '';
+      const d = sp.price ? game.deeds[spaceId] : null;
+      const headBg = sp.group ? GROUP_COLORS[sp.group] : '#1f4033';
+      let lines = '';
+      if (sp.price) {
+        lines += `<div class="deed-line"><span>${lang === 'en' ? 'Price' : 'Preço'}</span><strong>$${sp.price}</strong></div>`;
+        lines += `<div class="deed-line"><span>${lang === 'en' ? 'Owner' : 'Dono'}</span><strong>${d.owner !== null ? game.players[d.owner].name : (lang === 'en' ? 'Bank' : 'Banco')}</strong></div>`;
+        if (sp.type === 'street') {
+          lines += `<div class="deed-line"><span>${lang === 'en' ? 'Base Rent' : 'Aluguel Base'}</span><span>$${sp.rent[0]} (×2 grp)</span></div>`;
+          lines += `<div class="deed-line"><span>1 / 2 / 3 / 4 / Hotel</span><span>$${sp.rent[1]} / $${sp.rent[2]} / $${sp.rent[3]} / $${sp.rent[4]} / $${sp.rent[5]}</span></div>`;
+          lines += `<div class="deed-line"><span>${lang === 'en' ? 'House Cost' : 'Custo Casa'}</span><span>$${sp.houseCost}</span></div>`;
+        } else if (sp.type === 'railroad') {
+          lines += `<div class="deed-line"><span>1 / 2 / 3 / 4</span><span>$25 / $50 / $100 / $200</span></div>`;
+        } else if (sp.type === 'utility') {
+          lines += `<div class="deed-line"><span>1 / 2</span><span>4× / 10× dados</span></div>`;
+        }
+        lines += `<div class="deed-line"><span>${lang === 'en' ? 'Mortgage' : 'Hipoteca'}</span><span>$${Math.floor(sp.price / 2)}</span></div>`;
+      } else {
+        lines = `<div class="deed-line"><span>${lang === 'en' ? 'Special Space' : 'Casa Especial'}</span><strong>${sp.type.toUpperCase()}</strong></div>`;
+      }
+      return `<div class="deed-card"><div class="deed-header" style="background:${headBg};">${spaceName(sp.id)}</div><div class="deed-body">${lines}</div></div>`;
+    }
+
+    function showDeedPreview(spaceId) {
+      document.getElementById('deedPreviewBody').innerHTML = renderDeedHTML(spaceId);
+      document.getElementById('deedPreviewPanel').classList.remove('hidden');
+    }
+
+    function renderPlayers() {
+      const list = document.getElementById('playersList');
+      list.innerHTML = '';
+      game.players.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'player-card' + (p.id === game.turnIdx && !game.gameOver ? ' active' : '') + (p.bankrupt ? ' bankrupt' : '');
+        const owned = SPACES.filter(s => s.price && game.deeds[s.id].owner === p.id);
+        const role = p.isBot ? personalityLabel(p.personality) : S().human_role;
+        const dots = owned.map(s => {
+          const d = game.deeds[s.id];
+          return `<span class="mini-dot ${d.mortgaged ? 'mortgaged' : ''}" style="background:${GROUP_COLORS[s.group]}" title="${spaceName(s.id)}" onclick="showDeedPreview(${s.id})"></span>`;
+        }).join('');
+        card.innerHTML = `
+          <div class="player-card-top">
+            <div class="player-id">
+              <div class="token-dot" style="background:${p.color}; width:30px; height:30px; font-size:0.78rem;">${p.initial}</div>
+              <div>
+                <div class="player-name">${p.name} ${p.bankrupt ? `<small style="color:#ffb3ba;">(${S().bankrupt_tag})</small>` : ''}</div>
+                <div class="player-role">${role} • ${spaceName(p.pos)}</div>
+              </div>
+            </div>
+            <div class="player-cash">$${p.cash}</div>
+          </div>
+          <div class="player-meta">
+            <span>${S().net_worth}: $${playerNetWorth(p.id)}</span>
+            ${p.inJail ? `<span style="color:#ffb3ba; font-weight:700;">• ${S().in_jail}</span>` : ''}
+            ${p.goojf > 0 ? `<span style="color:#f5d27a;">• 🗝 ×${p.goojf}</span>` : ''}
+            <button class="btn btn-ghost btn-sm" style="margin-left:auto; padding:2px 8px; font-size:0.7rem;" onclick="openPortfolioModal(${p.id})">${owned.length} props</button>
+          </div>
+          ${dots ? `<div class="mini-prop-dots">${dots}</div>` : ''}
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function renderTurnConsole() {
+      const vic = document.getElementById('victoryPanel');
+      const con = document.getElementById('turnConsolePanel');
+      if (game.gameOver) {
+        vic.classList.remove('hidden');
+        con.classList.add('hidden');
+        const w = game.players[game.winnerId];
+        document.getElementById('victoryBody').innerHTML = lang === 'en'
+          ? `<strong>${w.name}</strong> wins the table with <strong>$${playerNetWorth(w.id)}</strong> net worth!`
+          : `<strong>${w.name}</strong> vence a mesa com patrimônio líquido de <strong>$${playerNetWorth(w.id)}</strong>!`;
+        return;
+      }
+      vic.classList.add('hidden');
+      con.classList.remove('hidden');
+
+      const cur = game.players[game.turnIdx];
+      document.getElementById('turnDot').textContent = cur.initial;
+      document.getElementById('turnDot').style.background = cur.color;
+      document.getElementById('turnLabel').textContent = S().turn_label;
+      document.getElementById('turnName').textContent = cur.name;
+      document.getElementById('statRound').textContent = `${S().round_word} ${game.round}${game.roundLimit > 0 ? ' / ' + game.roundLimit : ''}`;
+      document.getElementById('statHouses').textContent = `${S().houses_word}: ${game.bankHouses} • ${S().hotels_word}: ${game.bankHotels}`;
+      document.getElementById('currentSpaceBadge').textContent = spaceName(cur.pos);
+
+      const botC = document.getElementById('botControls');
+      const humC = document.getElementById('humanControls');
+      if (cur.isBot) {
+        botC.classList.remove('hidden');
+        humC.classList.add('hidden');
+        document.getElementById('btnBotRoll').disabled = game.botRolled;
+        document.getElementById('btnBotEndTurn').classList.toggle('hidden', !game.botRolled);
+      } else {
+        botC.classList.add('hidden');
+        humC.classList.remove('hidden');
+        document.getElementById('selHumanPos').value = cur.pos;
+        const box = document.getElementById('humanSpaceAction');
+        const sp = SPACES[cur.pos];
+        if (sp.price) {
+          const d = game.deeds[sp.id];
+          if (d.owner === null) {
+            box.innerHTML = `<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+              <span><strong>${spaceName(sp.id)}</strong> ($${sp.price})</span>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-primary btn-sm" onclick="humanBuyCurrent(${sp.id})">${S().buy_btn} $${sp.price}</button>
+                <button class="btn btn-ghost btn-sm" onclick="openAuctionModal(${sp.id}, false)">${S().btn_start_auction}</button>
+              </div>
+            </div>`;
+          } else if (d.owner !== 0 && !d.mortgaged) {
+            const rent = calculateRent(sp.id, game.lastRoll || 7);
+            box.innerHTML = `<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+              <span>${spaceName(sp.id)} → <strong>${game.players[d.owner].name}</strong> ($${rent})</span>
+              <button class="btn btn-danger btn-sm" onclick="humanPayRent(${sp.id})">${S().pay_rent_btn} $${rent}</button>
+            </div>`;
+          } else {
+            box.innerHTML = `<span style="font-size:0.82rem; color:var(--text-dim);">${spaceName(sp.id)}</span>`;
+          }
+        } else {
+          box.innerHTML = `<span style="font-size:0.82rem; color:var(--text-dim);">${spaceName(sp.id)}</span>`;
+        }
+      }
+    }
+
+    function renderLog() {
+      const el = document.getElementById('logPanel');
+      el.innerHTML = '';
+      game.logs.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'log-item ' + (item.kind || '');
+        div.innerHTML = `<span style="color:var(--brass-light); font-weight:700; margin-right:6px;">[R${item.round}]</span>${item.text}`;
+        el.appendChild(div);
+      });
+      document.getElementById('logCount').textContent = game.logs.length;
+    }
+
+    function renderAll() {
+      if (!game) return;
+      renderBoard();
+      renderPlayers();
+      renderTurnConsole();
+      renderLog();
+    }
+
+    // Modal helpers
+    function openHelpModal() { document.getElementById('helpModal').classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    // Boot
+    (function init() {
+      if (localStorage.getItem(XMAS_KEY) === '1') {
+        toggleChristmasTheme(true);
+      } else {
+        initSnow();
+      }
+      if (window.ThemeKit) {
+        window.ThemeKit.preloadSfx(['dice-tray', 'card-draw', 'card-flip', 'token-place', 'turn-notify', 'ui-click']);
+        const muted = window.ThemeKit.isSfxMuted();
+        document.getElementById('iconSfxOn').classList.toggle('hidden', muted);
+        document.getElementById('iconSfxOff').classList.toggle('hidden', !muted);
+      }
+      const saved = loadSavedGame();
+      if (saved && Array.isArray(saved.players)) {
+        game = saved;
+        document.getElementById('btnResumeGame').classList.remove('hidden');
+      }
+      setLang(lang);
+    })();
+  </script>
+</body>
+</html>
